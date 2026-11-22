@@ -2,7 +2,7 @@
 
 Windows PC 固定 GOG 版本的可复用汉化工程：结构化译文、资源提取与验证工具，以及独立本地化 ASI。原版游戏和第三方模组由使用者自行提供。
 
-**当前是本地实验候选，不是正式发行。** [013](docs/DISPLAY_013.md) 隔离训练场错贴候选、提高主菜单中间画布分辨率，并调整 3D 地图视口。保留 [012](docs/DISPLAY_012.md) 的 64 像素字格、清晰 PDA/地图文字、字幕及 HUD；[F1 作弊菜单](docs/MENU_TWEAKS_011.md) 默认加载。013 画面仍由用户验收。不提供完整原版游戏测试包下载。
+**当前是本地实验候选，不是正式发行。** [013](docs/DISPLAY_013.md) 隔离训练场错贴候选、提高主菜单中间画布分辨率，并调整 3D 地图视口。保留 [012](docs/DISPLAY_012.md) 的 64 像素字格、清晰 PDA/地图文字、字幕及 HUD；[F1 作弊菜单](docs/MENU_TWEAKS_011.md) 默认加载。013 画面仍待手动验收。完整原版游戏测试包仅在本地使用。
 
 ## 覆盖与边界
 
@@ -25,21 +25,22 @@ Windows PC 固定 GOG 版本的可复用汉化工程：结构化译文、资源�
 
 ## 从源码检查
 
-以下命令从仓库根目录执行。离线测试使用 Python 3.14 及 [requirements.txt](requirements.txt) 中的依赖；这些检查不需要启动游戏。实际命令结果见[验收快照](docs/ADOPTION_VALIDATION.md)。
+以下命令从仓库根目录执行。离线测试使用 Python 3.14 及 [requirements.txt](requirements.txt) 中的依赖；这些检查不需要启动游戏。本轮命令结果见[基准更新记录](docs/BASELINE_REFRESH_20261122.md)；[2026-11-17 验收快照](docs/ADOPTION_VALIDATION.md)保留当时的失败状态，不代表当前目录结果。
 
 ```powershell
 python -X utf8 -m unittest discover -s tests -q
 python -X utf8 tools/check_docs.py
 python -X utf8 tools/audit_coverage.py --locale-dir locales/zh-CN
 python -X utf8 tools/audit_locale_policy.py --locale-dir locales/zh-CN
+python -X utf8 tools/translation_checks.py --locale-dir locales/zh-CN
 ```
 
-最后一条及严格目录命令 `python -X utf8 tools/translation_checks.py --locale-dir locales/zh-CN` 当前均返回 **0**。工程与严格目录 CI 分开保留；修复译文和精确语境，不删除检查或改变通知设置。语言包及 x86 ASI 的真实构建前提、历史命令和恢复办法见[BUILDING](BUILDING.md)与[本地候选使用说明](docs/INTEGRATED_TESTING.md)。
+逐句审计和严格目录检查的本轮结果见基准更新记录。新增的 `python -X utf8 tools/validate_catalog.py examples/catalog.json --release` 只验证 8 条虚构示例，不接管本作目录，也不表示游戏验收通过。工程与严格目录 CI 分开保留；修复译文和精确语境，不删除检查或改变通知设置。语言包及 x86 ASI 的真实构建前提、历史命令和恢复办法见[BUILDING](BUILDING.md)与[本地候选使用说明](docs/INTEGRATED_TESTING.md)。
 
 ## 参与翻译与工程维护
 
 - 翻译前读[工作流程](TRANSLATING.md)、[中文 STYLE](locales/zh-CN/STYLE.md)和[名词表](locales/zh-CN/glossary.json)；保留稳定 ID、源文指纹、上下文与控制码。
-- 工程从 [AGENTS](AGENTS.md) 按任务路由阅读；新基准采用及条款冲突见[迁移记录](docs/BASELINE_ADOPTION.md)。示例规范不是游戏已实现功能。
+- 工程从 [AGENTS](AGENTS.md) 按任务路由阅读；新基准采用及条款冲突见[本轮合并](docs/BASELINE_REFRESH_20261122.md)与[历史迁移记录](docs/BASELINE_ADOPTION.md)。示例规范不是游戏已实现功能。
 - 反馈应附候选版本、场景、分辨率、复现步骤与截图。未测组合保持未验证。
 
 ## 文档与许可

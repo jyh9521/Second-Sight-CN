@@ -13,6 +13,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -X utf8 -m unittest discover -s tests -v
       - run: python -X utf8 tools/check_docs.py
+      - run: python -X utf8 tools/validate_catalog.py examples/catalog.json --release
       - run: python -X utf8 tools/audit_coverage.py --locale-dir locales/zh-CN
       - run: python -X utf8 tools/inspect_renderer.py --self-test
       - run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_runtime.ps1

@@ -5,7 +5,7 @@ An adapter may use another representation if it preserves these semantics and va
 
 ## Reference JSON
 
-The fields below document the baseline reference schema, not full project compliance. Its example catalog/full validator are not installed. The existing project format remains in [TRANSLATING](../TRANSLATING.md), with explicit [project mapping](PROJECT_CONTRACT.md) and [catalog loader](../tools/locale_catalog.py). A later engineering increment adopted the sentence policy and native-token adapter, not the reference catalog schema. Preserve existing IDs and raw-byte fingerprints.
+See [the synthetic catalog](../examples/catalog.json) and [the executable validator](../tools/validate_catalog.py). These reference checks coexist with the game adapter; they do not replace [the existing catalog loader](../tools/locale_catalog.py), stable grouped IDs or CP1252 raw-byte source fingerprints. See [project mapping](PROJECT_CONTRACT.md) and [translation workflow](../TRANSLATING.md).
 UTF-8 JSON is used; duplicate object keys are errors. IDs are opaque strings, including leading zeros.
 
 | Root field | Meaning |
@@ -29,7 +29,7 @@ UTF-8 JSON is used; duplicate object keys are errors. IDs are opaque strings, in
 | `review_source_sha256` | Source fingerprint reviewed; nullable before review |
 | `reason` | Explanation for empty/keep-source/uncertain decisions; string |
 
-The baseline reference validator rejects unknown keys to expose misspellings; this does not describe an automatically installed project check. A project extension must version/document its adapter rather than silently dropping fields.
+Unknown keys are rejected by the reference validator to expose misspellings. A project extension must version/document its adapter rather than silently dropping fields.
 `context` may be empty in an initial extraction but should be completed before ambiguous text is approved.
 
 ## Disposition and review invariants
@@ -42,7 +42,7 @@ The baseline reference validator rejects unknown keys to expose misspellings; th
 - `in_game_verified` additionally requires an external G3 evidence record; the catalog label alone is not proof.
 - Release data requires a nonempty catalog, a reviewed disposition and a known text role for every included entry. An empty draft is allowed; report an unused module as not_applicable instead of passing empty release data.
 
-The baseline reference `--release` flag checks data eligibility, not G2-G4 completion or external evidence authenticity; it is not a new CLI entry point in this project.
+The reference `--release` flag checks data eligibility, not G2-G4 completion or external evidence authenticity.
 Do not treat a copied source string, a missing record, null and an intentionally empty target as equivalent.
 
 ## Stable IDs and re-extraction

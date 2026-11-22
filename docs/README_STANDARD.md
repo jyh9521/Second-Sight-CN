@@ -1,6 +1,29 @@
-# README Authoring Standard for AI and Humans
+# Project-Document Voice and README Authoring Standard
 
+The author-voice rules apply to all authored project prose: README files, technical notes, progress records, release notes and issue summaries. The numbered sections below cover README structure and verification.
 The README is the shortest reliable entry point for its audience, not a development diary or a copy of every technical document.
+
+## Author voice across project documents
+
+Write from the project author's perspective, as the author's own explanation or working record. Address the actual reader directly; keep assistant-to-user task reports out of the document body.
+
+- Use the author's existing prose when supplied. Otherwise, follow the requested language and tone: plain, direct sentences about what changed, why it was chosen, how to use it and what remains unresolved.
+- Use first-person singular naturally for decisions, intentions or personal observations supported by the record. Subjectless Chinese statements and neutral technical descriptions are equally natural; adding “我” to every sentence is not the goal. Use “我们” only when an actual team voice is intended.
+- Refer to project decisions directly rather than describing what “the user”, “the owner” or “the author” requested. Use those roles only when they are genuinely relevant facts, such as an installer user, a rights holder or an attributed contribution.
+- Prefer concrete facts and reasons over task-completion announcements, generic praise, formal reporting boilerplate or a repeated conclusion after each short section. Let the content determine headings and lists rather than forcing every note into the same report outline.
+- Keep decisions, plans and evidence distinct. Author voice does not turn tool output or another tester's feedback into “I tested this”. Preserve actual testers, credits, attribution, required disclosures and verification states; name the source when it matters.
+- Keep commands, identifiers, quoted source material and license notices accurate. These voice rules affect project prose, not in-game dialogue or locale-specific punctuation rules.
+
+Illustrative wording only; these examples do not establish project facts:
+
+| Third-party task-report wording | Author-perspective wording |
+|---|---|
+| 已为用户完成字体替换。 | 已替换字体，覆盖范围见字形检查记录。 |
+| 根据用户要求，本项目采用独立语言目录。 | 翻译数据放在独立的语言目录，方便复用工具和添加其他语言。 |
+| 建议用户下一步进行实机验收。 | 实机验证尚未完成，接下来检查菜单、字幕和存档。 |
+| 用户反馈序章运行正常。 | 测试反馈显示序章运行正常；对应版本和测试者见验收记录。 |
+
+Before saving, read the prose as the project author: it should explain the project or record the work, not report to the author about work done on their behalf. Confirm that the voice edit has not changed who observed a result or promoted an untested claim.
 
 ## 1. Establish facts before drafting
 
@@ -44,11 +67,12 @@ Keep commands owned by the build tooling and detailed rules in their specialized
 The README may repeat a short critical limitation but should link to the complete source of truth.
 Keep release history in a changelog/release notes, not a growing wall above the quick start.
 Update affected instructions in the same change as behavior. Use concise headings, small tables and numbered procedures.
-The owner's in-game punctuation rule does not apply to README explanatory prose. Quoted game translations and translation examples must still follow the game-text policy; label before/incorrect examples clearly.
+The locale-specific in-game punctuation rule does not apply to README explanatory prose. Quoted game translations and translation examples must still follow the game-text policy; label before/incorrect examples clearly.
 Choose an explicit versioned download when behavior depends on it; distinguish source archives from installable patches and match the instructions to the shipped package. Link the known-issues/recovery page and request game version, patch version, locale, scene, reproduction, evidence and unpatched-baseline behavior in bug reports.
 
 ## 5. README acceptance checklist
 
+- [ ] The prose follows the author-voice rules above, with actual attribution and verification states preserved.
 - [ ] A new reader can identify what this is and whether it is usable now.
 - [ ] Supported, untested and unsupported inputs are distinct.
 - [ ] Quick-start commands/steps match current files and the tested package.
@@ -60,14 +84,18 @@ Choose an explicit versioned download when behavior depends on it; distinguish s
 - [ ] Detailed content is linked, not inconsistently duplicated.
 - [ ] Licenses/credits and issue-report guidance reflect actual contents.
 
-The adopted `python tools/check_docs.py` covers inline/reference links, image targets and simple ATX-heading fragments in this project. It skips fenced/inline code examples and local build/input directories. It does not fetch external URLs or implement a full Markdown/HTML renderer; review unsupported constructs and the rendered README separately.
+The included `python tools/check_docs.py` covers inline/reference links, image targets and simple ATX-heading fragments in this baseline. It skips fenced/inline code examples and local build/input directories. It does not fetch external URLs or implement a full Markdown/HTML renderer; review unsupported constructs and the rendered README separately.
 
-## 6. Reusable AI prompt
+## 6. Reusable authoring prompt
 
 ```text
 Write or revise this repository's README.md for its actual current state.
 First inspect the repository instructions, build entry points, dependency files,
-release artifacts and acceptance evidence. Follow docs/README_STANDARD.md.
+release artifacts and acceptance evidence. Follow docs/README_STANDARD.md,
+including its author-voice rules. Write the document as the project author's own
+explanation to its readers, not as an assistant's report to the author.
+Use natural first-person or subjectless prose where appropriate; keep actual
+testers, credits and verification states unchanged.
 Identify the reader and distinguish template/research/test-release/supported-release.
 Keep verified facts, untested behavior and plans visibly separate.
 Use the recommended reader-first order, omit irrelevant sections, and link to
@@ -81,6 +109,7 @@ that policy in quoted game translations and label incorrect/before examples.
 Describe translation, review and runtime coverage separately with known scope.
 Include tested installation, upgrade/recovery and developer entry points as applicable.
 Preserve locale-neutral engineering and actual license/credit boundaries.
-Check the README acceptance list, then report the changed sections, checks run,
-literal results and remaining unknowns. Preserve unrelated user work.
+Check the README acceptance list. Keep the editing handoff outside the README:
+report changed sections, checks run, literal results and remaining unknowns in
+the task reply. Preserve unrelated user work.
 ```

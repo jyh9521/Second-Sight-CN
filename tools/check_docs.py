@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Check the baseline's local Markdown links; external URLs are counted, not fetched."""
+"""Check project Markdown links; external URLs are counted, not fetched."""
 import argparse
+import os
 from pathlib import Path
 import re
 import unicodedata
@@ -9,7 +10,7 @@ from urllib.parse import unquote, urlsplit
 EXCLUDED = {'.git', 'original', 'original_game', 'game_original', 'game-files', 'game_files',
             'extracted', 'unpacked', 'decompiled', 'build', 'dist', 'out', 'work', '_work',
             'scratch', 'tmp', 'temp', 'node_modules', '.venv', 'venv',
-            # Project-local third-party inputs, not project documentation.
+            # Project-local inputs are not authored project documentation.
             'FusionFix', 'ReMade With Second Sight Remastered Textures', 'NexusMods'}
 DEST = r'(<[^>\n]+>|[^\s)]+)(?:\s+[\"\'][^\n]*?[\"\'])?'
 INLINE = re.compile(r'!?\[[^\]\n]*\]\(\s*' + DEST + r'\s*\)')
@@ -63,8 +64,13 @@ def anchors(text):
 
 
 def iter_markdown(root):
-    return sorted(path for path in root.rglob('*.md')
-                  if path.relative_to(root).parts[0] not in EXCLUDED)
+    root = Path(root)
+    paths = []
+    for directory, folders, files in os.walk(root, followlinks=False):
+        if Path(directory) == root:
+            folders[:] = [name for name in folders if name.casefold() not in {item.casefold() for item in EXCLUDED}]
+        paths.extend(Path(directory) / name for name in files if name.casefold().endswith('.md'))
+    return sorted(paths)
 
 
 def exact_path(root, destination):

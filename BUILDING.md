@@ -2,21 +2,23 @@
 
 > 共享构建要求见[构建规范](docs/BUILD_STANDARD.md)、[安装与恢复](docs/INSTALLATION_STANDARD.md)和[验收标准](docs/ACCEPTANCE.md)。本页保留本作实际输入、命令与历史结果；规范迁移未重建游戏产物。
 
-> 当前检查点：[013 完整候选](docs/DISPLAY_013.md)定向隔离错贴、提升主菜单中间画布分辨率、修正 3D 地图视口；本地保留 012/013。旧阶段的字库和人数统计仅作历史记录。
+> 当前检查点：[013 完整候选](docs/DISPLAY_013.md)定向隔离错贴、提升主菜单中间画布分辨率、修正 3D 地图视口；本地保留 012/013。旧阶段的字库和测试计数仅作历史记录。
 
 ## 新规范只读审计入口
 
-从仓库根目录运行（已执行结果见验收快照）：
+从仓库根目录运行（本轮结果见[基准更新记录](docs/BASELINE_REFRESH_20261122.md)）：
 
 ```powershell
 python -X utf8 tools/check_docs.py
-python -X utf8 tools/audit_locale_policy.py --locale-dir locales/zh-CN --out build/baseline-adoption-20261117/style-audit.json
+python -X utf8 tools/audit_locale_policy.py --locale-dir locales/zh-CN --out build/style-audit-current.json
 ```
 
-逐句审计当前返回 0。新输入清单工具 `tools/inventory_inputs.py --help` 只生成原始输入清单，不表示完整 G0 门禁已实现；实际本地命令在 VERIFICATION 中。公开安装器/升级卸载事务未实现，适用要求见[安装标准](docs/INSTALLATION_STANDARD.md)。
+当前逐句审计结果单独记录；参考 schema 可用 `python -X utf8 tools/validate_catalog.py examples/catalog.json --release` 检查，结果不替代实际目录检查。新输入清单工具 `tools/inventory_inputs.py --help` 只生成原始输入清单，不表示完整 G0 门禁已实现；实际本地命令在 VERIFICATION 中。公开安装器/升级卸载事务未实现，适用要求见[安装标准](docs/INSTALLATION_STANDARD.md)。
 
 
 > **交付约定（2026-11-17 更新）：先完成全量汉化、文字校对与离线检查，再一次性交由用户测试。中间版本只作开发检查点，不再要求用户逐版验收；自动化不启动游戏。**
+
+下文各带编号章节和旧测试计数均为对应阶段的历史证据，不是 2026-11-22 重建结果。
 
 历史全量首轮 006 检查点：5,957条BS、PDA68页共447段、2条EXE提示及1张载入位图。144项测试、完整真实/合成包宿主、复现构建、资源副本回滚和5414文件校验均通过。14条旧文本与防御性EXE提示的有界静态核查结果见研究文档，不提升为未知路径已实测。以下自动化只处理文件或运行自有宿主，不启动游戏；不以 005 实测作为继续工作的前提。
 
@@ -45,7 +47,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_runtime.ps1
 
 入口为 [locales/zh-CN/poc.json](locales/zh-CN/poc.json)，历史文件名不表示只构建样本。它合并菜单、story-a/b/c/d 和 PDA 目录，共 5,957 条 BS 与 PDA 68 页的 447 段；`coverage.json` 对全部 6,526 个 BS 槽逐 ID 分类，569 个原样保留项有各自理由。`ui-textures.json` 另行声明载入画面的中文位图，`exe-texts.json` 单列两条 EXE 提示，均不计入 BS/PDA 条数。
 
-构建器校验 EXE、主文本和找到的全部 `pdaps_a.raw` 副本的 hash，逐条核对原文；不接受未知版本或原文不符的数据。字体由各语言的 `font.json` 固定提交与 SHA-256；中文现用思源黑体 Regular，完整目录当前需要 1,958 字形。009 六张 1024×1024 图集每页 32×32 个 32 像素字格，跳过特殊编号 178、184 后共 6,142 个可用字位。BS 按实际消费者分为默认 255、已证终端 1,023、已证长文/延迟记录 4,095 编码字节；不是对所有 BS 一律放宽。PDA 最坏展开上限仍为 1,800，键名为 27。具体 ID、组合终端、逐行拷贝及延迟绑定见[全量容量契约](docs/research/FULL_TEXT_CAPACITY.md)。这些离线边界不是游戏布局验收。
+构建器校验 EXE、主文本和找到的全部 `pdaps_a.raw` 副本的 hash，逐条核对原文；不接受未知版本或原文不符的数据。字体由各语言的 `font.json` 固定提交与 SHA-256；中文现用思源黑体 Regular，完整目录当前需要 1,958 字形。012/013 六张 2048×2048 图集每页 32×32 个 64 像素字格（009 曾采用 32 像素字格），跳过特殊编号 178、184 后共 6,142 个可用字位。BS 按实际消费者分为默认 255、已证终端 1,023、已证长文/延迟记录 4,095 编码字节；不是对所有 BS 一律放宽。PDA 最坏展开上限仍为 1,800，键名为 27。具体 ID、组合终端、逐行拷贝及延迟绑定见[全量容量契约](docs/research/FULL_TEXT_CAPACITY.md)。这些离线边界不是游戏布局验收。
 
 | 输出 | 用途 |
 |---|---|
@@ -76,7 +78,7 @@ $Root = (Get-Location).Path
 
 `tools/stage_poc.py` 重新构建语言包与 ASI、运行自有离线宿主，再复制原游戏、固定 FusionFix 与可选 ReMade 输入。它不启动游戏，不加载第三方 DLL；拒绝已有输出、输入/输出重叠和目录联接，核对构建前后原安装及第三方输入的 hash。
 
-以下是后续交付轮的命令，不是当前要求执行的打包或测试步骤。先完成[交付门槛](docs/FULL_LOCALIZATION.md)，再把 `$Package` 设为新的递增编号路径，勿覆盖已有 004/005：
+以下是后续交付轮的命令，不是当前要求执行的打包或测试步骤。先完成[交付门槛](docs/FULL_LOCALIZATION.md)，再把 `$Package` 设为新的递增编号路径，勿覆盖已有 012/013：
 
 ```powershell
 # $Package 由交付轮指定，例如 dist/poc-zh-CN-NNN 中实际的新三位编号
@@ -94,7 +96,7 @@ HD 模式保持 ReMade 的 `dinput8.dll`，将 FusionFix 自带 UAL 原字节复
 
 新包完整校验通过后，构建器按递增编号保留最近两个受管包。`tools/package_retention.py` 生成带清单 hash 的计划；`tools/prune_test_packages.ps1` 验证绝对路径位于仓库 `dist/`、无联接、清单和 EXE 身份一致，且副本未被运行，再删除旧包。计划保存在 `build/package-retention/<包名>/retention-plan.json`。
 
-失败/未完成/无法识别的目录、外部输入与研究记录不自动删除。保留规则按全局包编号排序，跨语言也要使用新的编号。旧包的测试存档、配置和日志随包删除，重要反馈应先保存到包外。006校验后已删除004（9,233,301,740字节），`dist/`仅保留005、006。旧 `build/poc-20261117/runtime` 本轮只读确认仍存在；此前清理未执行，未将它记为已删除。研究证据不属于受管包保留目录。
+失败/未完成/无法识别的目录、外部输入与研究记录不自动删除。保留规则按全局包编号排序，跨语言也要使用新的编号。删除旧包前先另存存档、配置和日志并校验，只有已验证备份的受管旧包才进入清理。历史上 006 校验后删除了 004（9,233,301,740 字节），当时保留 005/006；当前目录为 012/013，本轮不执行清理。旧 `build/poc-20261117/runtime` 本轮只读确认仍存在；此前清理未执行，未将它记为已删除。研究证据不属于受管包保留目录。
 
 `--verify` 只检查清单文件与固定依赖，不运行游戏；手动改配置、禁用模块后会报告差异，不代表实机故障。
 

@@ -1,6 +1,6 @@
 # Second-Sight-CN 维护入口
 
-本仓库按可复用、多语言本地化工程维护。先读 [README](README.md) 和 [规范迁移记录](docs/MIGRATION.md)，确认当前版本、事实来源与本次任务。随后读取[项目适配](docs/PROJECT_CONTRACT.md)及[工具迁移验收](docs/BASELINE_ADOPTION.md)。
+本仓库按可复用、多语言本地化工程维护。先读 [README](README.md) 和 [本轮基准合并](docs/BASELINE_REFRESH_20261122.md)及[规范迁移记录](docs/MIGRATION.md)，确认当前版本、事实来源与本次任务。随后读取[项目适配](docs/PROJECT_CONTRACT.md)及[工具迁移验收](docs/BASELINE_ADOPTION.md)。
 
 ## 按任务读取
 
@@ -12,7 +12,7 @@
 | 格式/补丁/运行时 | [技术事实](TECHNICAL.md)、[格式](docs/FILE_FORMATS.md)、[研究规范](docs/RESEARCH_STANDARD.md)、[陷阱](docs/PITFALLS.md) |
 | 构建/安装/恢复 | [实际构建](BUILDING.md)、[构建规范](docs/BUILD_STANDARD.md)、[安装规范](docs/INSTALLATION_STANDARD.md) |
 | 验收/发布/问题修复 | [验收](docs/ACCEPTANCE.md)、[问题生命周期](docs/ISSUE_STANDARD.md)、[当前问题](docs/KNOWN_ISSUES.md)、[许可](LICENSING.md) |
-| README/其他文档 | [README规范与可复用提示词](docs/README_STANDARD.md)、受影响文档的事实来源 |
+| README/其他文档 | [作者口吻规则](docs/README_STANDARD.md#author-voice-across-project-documents)、[README规范与可复用提示词](docs/README_STANDARD.md)、受影响文档的事实来源 |
 
 ## 执行与完成
 

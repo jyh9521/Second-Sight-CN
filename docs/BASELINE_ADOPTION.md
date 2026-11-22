@@ -1,5 +1,7 @@
 # 新汉化基准采用记录
 
+> 本页保留 2026-11-17 对应阶段的记录。2026-11-22 的规范合并、参考工具和当前离线检查见[基准更新记录](BASELINE_REFRESH_20261122.md)；历史失败不作为当前失败数量。
+
 日期：2026-11-17。采用用户提供的 Revision 2.1 基准；源文件逐项大小及 SHA-256 见[来源清单](../assets/localization-baseline.json)。基准原目录只读，旧本地 `AGENTS.md` 与 `LOCALIZATION_STANDARD.md` 已在忽略的 `build/baseline-adoption-20261117/before/` 留存，工作树中由新规范取代，不保留第二套生效规则。
 
 ## 已读取及采用范围

@@ -2,15 +2,15 @@
 
 > 新增研究记录按[研究与格式规范](docs/RESEARCH_STANDARD.md)组织；本页既有技术事实、版本身份、置信度及历史结果保留。规范迁移不提升现有验证层级。
 
-> 现行规范及 G0–G4 边界见[项目适配](docs/PROJECT_CONTRACT.md)和[采用记录](docs/BASELINE_ADOPTION.md)。以下 006 数量/SLP2 叙述属于历史；冻结候选 007 为 SLP3，已有 189 项历史测试与 14 项原生回放断言。007 无新游戏内验收；本轮严格标点门禁尚有待处理项。
+> 当前候选为 [013](docs/DISPLAY_013.md)，本地保留 012/013。SLP3、64 像素字格和 2048 图集由现有构建器提供；本轮只合并规范与工具适配，不重建游戏模块。早期测试计数只对应其原候选，当前离线检查见[基准更新记录](docs/BASELINE_REFRESH_20261122.md)。
 
 ## 当前路线
 
-当前范围见[全量文本记录](docs/FULL_LOCALIZATION.md)，消费与容量证据见[全量容量研究](docs/research/FULL_TEXT_CAPACITY.md)。已汇总 5,957 条 BS、PDA 68 页共 447 段；思源黑体当前需 1,958 字形，采用六张 512×512 图集。载入提示由独立 locale 配置生成，当前资源集合为六张字体图集加一张 UI 位图。
+当前范围见[全量文本记录](docs/FULL_LOCALIZATION.md)，消费与容量证据见[全量容量研究](docs/research/FULL_TEXT_CAPACITY.md)。已汇总 5,957 条 BS、PDA 68 页共 447 段；思源黑体当前需 1,958 字形，012/013 采用六张 2048×2048 图集。载入提示由独立 locale 配置生成，当前资源集合为六张字体图集加一张 UI 位图。
 
 保留原版 FusionFix，以同一 Ultimate ASI Loader 加载独立 `SecondSight.Localization.asi`；语言数据与通用本地化实现分离。当前推进全量内容与运行时整合。先完成全部汉化、文字校对和离线检查，再交付一个完整包；不再要求用户先测试中间样本。
 
-最终整合已有144项Python测试、真实/合成包宿主、两次构建逐字节复现及BS/PDA回滚通过，006完整副本5414文件校验通过。14条旧字符串与两个条件提示的有界核查未发现新的活跃文本遗漏，仍保留明确延迟/防御性处理边界；旧暂停/Controls未接入当前已识别PC路径。004/005 是历史检查点，不能用其离线结果代替本轮完整包验收。若确证共享入口存在不可消除的冲突，再考虑小型上游集成，不预先分叉并维护整套 FusionFix。
+006 历史整合已有144项Python测试、真实/合成包宿主、两次构建逐字节复现及BS/PDA回滚通过，006完整副本5414文件校验通过。14条旧字符串与两个条件提示的有界核查未发现新的活跃文本遗漏，仍保留明确延迟/防御性处理边界；旧暂停/Controls未接入当前已识别PC路径。004/005 是历史检查点，不能用其离线结果代替本轮完整包验收。若确证共享入口存在不可消除的冲突，再考虑小型上游集成，不预先分叉并维护整套 FusionFix。
 
 以下“已验证”仅指指定文件的静态或离线结果。游戏显示、布局和共存需要用户手动验收；自动化不启动游戏。
 
@@ -37,10 +37,10 @@ PDA 使用独立的 `data/pdaps_[aefgis].raw` 资源，每个后缀在 17 个剧
 
 - `poc.json` 合并菜单、四份主文本分段和 PDA 目录；源文绑定、原文 hash、控制码及保留机器值逐条验证。6,526 个 BS 槽全部分类，569 个原样保留项不冒充已翻译。
 - BS 采用直接指针替换与受消费者约束的延迟绑定；14 条未定位旧文本及五段组合终端不直接改原 BS 指针。PDA 在解析/重定位后替换 447 个字段，不安装完整重建 RAW。
-- 六页维持 16 px 字格，扩为每页 32×32 格；七处分页/行列运算先核对原字节，UV 仍按真实纹理尺寸归一化。总 6,144 格，排除 178/184 后可用 6,142 格。
+- 六页均为每页 32×32 格；012 起使用 64 px 字格和 2048×2048 图集；七处分页/行列运算先核对原字节，UV 仍按真实纹理尺寸归一化。总 6,144 格，排除 178/184 后可用 6,142 格。
 - 长正文使用 token-aware 可写 wrap，输入 4,095、输出 8,190 字节；纸张路径另加每行 250 编码字节帽。1,023 字节终端、255 字节 UI、动态键名和 HUD 的后置拷贝仍分别约束，不全局放宽。
 - `ui-textures.json` 与 `assets/ui-texture-contracts.json` 管理载入提示：思源黑体生成 256×64 DXT3，源镜像/身份验证后通过既有资源读取接入，不改原 PAK、高清 DDS 或第三方二进制。
-- `exe-texts.json` 管理快速滚动、按钮不可用；SLP2 在资源前追加两项源绑定记录。核对 `0x4B6DD0` / `0x576A14` 完整 push 后仅改指针立即数，译文内存由模块持有，各限 64 编码字节，不新增函数钩子。消费者/容量已证，PC 实际触发可达性仍未完全闭合。
+- `exe-texts.json` 管理快速滚动、按钮不可用；SLP2 引入两项源绑定记录，当前 SLP3 保留该契约并加入英美源别名。核对 `0x4B6DD0` / `0x576A14` 完整 push 后仅改指针立即数，译文内存由模块持有，各限 64 编码字节，不新增函数钩子。消费者/容量已证，PC 实际触发可达性仍未完全闭合。
 - 最新静态整合检查将两处 push 纳入，共 12 个代码跨度与固定 FusionFix 的 27 个 pattern 写点包络核对无重叠；这不替代加载顺序或实机共存验收。
 - PC 启动版权页直接绘制 `legal_english512` DDS；BS313/314 的翻译不驱动该页。版权说明和标志原图保持原样，不将其计算为文字表的可见中文。
 
@@ -84,7 +84,7 @@ PDA 使用独立的 `data/pdaps_[aefgis].raw` 资源，每个后缀在 17 个剧
 - 如模块持有 D3D9 纹理，还需验证设备重置、关卡切换和资源释放。
 - 原安装与 FusionFix 的 `dinput8.dll` 不是同一文件；测试包必须备份、记录并可恢复原加载器，不能把两个同名 DLL 当成并排加载。
 
-用户已提供 ReMade 高清模组，已完成[离线兼容评估](docs/REMASTERED_COMPATIBILITY_2026-11-17.md)。它使用 D3DX PNG 内容 hash 替换纹理，附带同名 dinput8 代理并共享 D3D9 钩子；打包保留为可选外部输入，最终完整包按用户要求启用高清层；UAL 分离布局及三方长期共存仍待用户验收。PoC 001 未加入该模组，002 起采用下述布局。
+本地 ReMade 高清模组，已完成[离线兼容评估](docs/REMASTERED_COMPATIBILITY_2026-11-17.md)。它使用 D3DX PNG 内容 hash 替换纹理，附带同名 dinput8 代理并共享 D3D9 钩子；打包保留为可选外部输入，完整候选默认启用高清层；UAL 分离布局及三方长期共存仍待用户验收。PoC 001 未加入该模组，002 起采用下述布局。
 
 ## PoC 001 离线结果（历史）
 
@@ -101,11 +101,11 @@ PDA 使用独立的 `data/pdaps_[aefgis].raw` 资源，每个后缀在 17 个剧
 - 本地 `build/assessment-20261117/` 保存输入 hash、反汇编摘录和基线/修改/回滚日志，不提交完整资产。
 - 初始深层反编译 provider 因 JDK 配置未运行；相关静态证据来自 pefile/Capstone，不冒称 Ghidra 已验证。
 
-上述为最初PoC阶段安排。用户已确认004部分菜单/PDA可见，并明确要求全量完成后再测试；现继续全量翻译和离线整合，不以005实测作为继续生产的前提。实际画面、时序与通关QA仍由用户在完整包完成后进行。
+上述为最初PoC阶段安排。用户已确认004部分菜单/PDA可见；后续测试集中在全量内容完成后；现继续全量翻译和离线整合，不以005实测作为继续生产的前提。实际画面、时序与通关QA仍由用户在完整包完成后进行。
 
 ## PoC 002：dsound 分离加载器
 
-已验证的文件状态：ReMade 的 `dinput8.dll` 保持原字节，FusionFix 自带 UAL 10.0.2 改名复制为 `dsound.dll`；当时两份 ASI 在 `scripts/` 中，5,110 张 DDS 独立复制；003 起另加入 Compatibility，当前布局为三份 ASI。原 EXE 保持 SHA-256 和 PE Characteristics `0x010E`，未修改 LAA。构建器固定核对 HD 全输入 inventory digest `2ee7e2b39b9e56f3c55ab396157775f18bb5adbd411aab983a654d235281da5a`，不依赖本地评估缓存才能重建。
+已验证的文件状态：ReMade 的 `dinput8.dll` 保持原字节，FusionFix 自带 UAL 10.0.2 改名复制为 `dsound.dll`；当时两份 ASI 在 `scripts/` 中，5,110 张 DDS 独立复制；003 起另加入 Compatibility，当前布局另含默认加载、可停用的 GameplayTweaks，共四份 ASI。原 EXE 保持 SHA-256 和 PE Characteristics `0x010E`，未修改 LAA。构建器固定核对 HD 全输入 inventory digest `2ee7e2b39b9e56f3c55ab396157775f18bb5adbd411aab983a654d235281da5a`，不依赖本地评估缓存才能重建。
 
 静态依据：原 EXE 导入 DSOUND 的 ordinal 2、11，系统 32 位 DLL 分别对应 `DirectSoundEnumerateA`、`DirectSoundCreate8`。UAL v10.0.2 的 [安装说明](https://github.com/ThirteenAG/Ultimate-ASI-Loader/blob/v10.0.2/readme.md#installation)支持 `dsound.dll`；[proxy.cpp](https://github.com/ThirteenAG/Ultimate-ASI-Loader/blob/v10.0.2/source/loader/proxy/proxy.cpp) 的 `OrdinalEntries` 按系统代理库名称和导出名适配序号，[exports.inl](https://github.com/ThirteenAG/Ultimate-ASI-Loader/blob/v10.0.2/source/loader/proxy/exports.inl)包含所需 DirectSound 转发项。不能只拿 UAL 原始 PE 导出表的 ordinal 2/11 直接判定不兼容。
 
@@ -135,4 +135,4 @@ SLP3从已固定完整身份的英／美BS提取73条精确源文别名，共用
 
 ## 008 语音事件字幕
 
-新增独立状态与绘制路径，不通过修改原生对白 display bit 强开字幕。ABI、三处原字节、生命周期、私有字体作用域、原生回放与否定的脚本序列假设集中在[新增字幕研究](docs/research/GAMEPLAY_CAPTIONS.md)。高分辨率过场仍使用[首轮字号作用域](docs/research/SUBTITLE_008.md)；当前交付身份见[008记录](docs/CAPTION_PACKAGE_008.md)。
+新增独立状态与绘制路径，不通过修改原生对白 display bit 强开字幕。ABI、三处原字节、生命周期、私有字体作用域、原生回放与否定的脚本序列假设集中在[新增字幕研究](docs/research/GAMEPLAY_CAPTIONS.md)。高分辨率过场仍使用[首轮字号作用域](docs/research/SUBTITLE_008.md)；008 阶段交付身份见[008记录](docs/CAPTION_PACKAGE_008.md)，当前候选见[013记录](docs/DISPLAY_013.md)。

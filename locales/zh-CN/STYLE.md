@@ -54,10 +54,10 @@ Resolve ambiguous cases in context and record the decision in the project adapte
 
 ## Project-specific decisions
 
-Terminology is maintained in [glossary.json](glossary.json). Project role mapping, CP1252 source fingerprints and verified native token projection are documented in [PROJECT_CONTRACT](../../docs/PROJECT_CONTRACT.md). The current narrative category combines story/dialogue and has not been re-reviewed record by record. No new per-ID punctuation exceptions were approved during baseline adoption.
+Terminology is maintained in [glossary.json](glossary.json). Project role mapping, CP1252 source fingerprints and verified native token projection are documented in [PROJECT_CONTRACT](../../docs/PROJECT_CONTRACT.md). The current narrative category combines story/dialogue and has not been re-reviewed record by record. ID-bound contextual decisions are maintained in [punctuation-context.json](punctuation-context.json); the resolved 2026-11-17 findings are documented in [editorial repair](../../docs/EDITORIAL_REPAIR.md). These decisions do not waive the sentence policy.
 
 Preserve the rule above unless the owner explicitly changes it; record any approved exception by string ID and reason. The project checker and build gate use this rule; unresolved findings remain failures, not release allowlists.
 
-The generated [policy review queue](policy-review.json) records unresolved findings and target fingerprints; it grants no exceptions.
+The historical [policy review queue](policy-review.json) preserves the original findings and target fingerprints; it grants no exceptions and is not a live failure count. Run the current audit before reporting unresolved findings.
 
-README and project-document explanatory prose do not follow the game-text sentence-ending rule. Quoted translations still do; label deliberately incorrect/before examples clearly. The earlier documentation-only migration is retained in [MIGRATION](../../docs/MIGRATION.md); current checker evidence is in [adoption validation](../../docs/ADOPTION_VALIDATION.md).
+README and project-document explanatory prose do not follow the game-text sentence-ending rule. Quoted translations still do; label deliberately incorrect/before examples clearly. The earlier documentation-only migration is retained in [MIGRATION](../../docs/MIGRATION.md); the original failing snapshot is in [adoption validation](../../docs/ADOPTION_VALIDATION.md), and current adoption checks are in [the refresh record](../../docs/BASELINE_REFRESH_20261122.md).

@@ -45,7 +45,7 @@
 
 更换字体或扩大字库前，重新核对来源、版本、覆盖、许可与必要署名，不能把当前选择的结论直接套到其他字体。
 
-ReMade 模组由用户自行提供。PoC 002 按用户要求，将本机已有游戏、FusionFix 和 ReMade 复制到仅供本地测试的隔离目录；这不是公开分发包。兼容模组不等于取得其再分发授权。GitHub 仅提交集成工具、测试与说明，不上传完整游戏、模组 DLL 或高清材质；公开发行继续单独核对所有第三方许可。
+ReMade 模组由用户自行提供。PoC 002 将本机已有游戏、FusionFix 和 ReMade 复制到仅供本地测试的隔离目录；这不是公开分发包。兼容模组不等于取得其再分发授权。GitHub 仅提交集成工具、测试与说明，不上传完整游戏、模组 DLL 或高清材质；公开发行继续单独核对所有第三方许可。
 
 ## 发布前检查
 
@@ -61,7 +61,7 @@ ReMade 模组由用户自行提供。PoC 002 按用户要求，将本机已有�
 
 ## 新构建的思源黑体
 
-用户选择思源黑体后，中文源码配置改用 [Source Han Sans SC Regular 2.005](https://github.com/adobe-fonts/source-han-sans/tree/6c709ca72d3d7c46ab42ebecc1a26e7d69595a37)，许可为该提交的 [SIL OFL 1.1](https://github.com/adobe-fonts/source-han-sans/blob/6c709ca72d3d7c46ab42ebecc1a26e7d69595a37/LICENSE.txt)。版权通知为 Copyright 2014-2025 Adobe，保留字体名 Source。字体/许可固定 hash 见 `locales/zh-CN/font.json`；构建输出原许可和从该配置生成的通知，不沿用旧 Noto 商标说明。未修改上游字体二进制，只生成所需字形的纹理子集；完整原英文字库不提交。004 保留旧字体用于对照，新构建状态见[编辑基线](docs/FONT_AND_EDITORIAL.md)。
+项目选用思源黑体后，中文源码配置改用 [Source Han Sans SC Regular 2.005](https://github.com/adobe-fonts/source-han-sans/tree/6c709ca72d3d7c46ab42ebecc1a26e7d69595a37)，许可为该提交的 [SIL OFL 1.1](https://github.com/adobe-fonts/source-han-sans/blob/6c709ca72d3d7c46ab42ebecc1a26e7d69595a37/LICENSE.txt)。版权通知为 Copyright 2014-2025 Adobe，保留字体名 Source。字体/许可固定 hash 见 `locales/zh-CN/font.json`；构建输出原许可和从该配置生成的通知，不沿用旧 Noto 商标说明。未修改上游字体二进制，只生成所需字形的纹理子集；完整原英文字库不提交。004 保留旧字体用于对照，新构建状态见[编辑基线](docs/FONT_AND_EDITORIAL.md)。
 
 ## 采用的工程基准
 
