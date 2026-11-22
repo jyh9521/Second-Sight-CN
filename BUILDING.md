@@ -10,6 +10,7 @@
 
 ```powershell
 python -X utf8 tools/check_docs.py
+python -X utf8 tools/check_doc_voice.py
 python -X utf8 tools/audit_locale_policy.py --locale-dir locales/zh-CN --out build/style-audit-current.json
 ```
 
@@ -17,6 +18,8 @@ python -X utf8 tools/audit_locale_policy.py --locale-dir locales/zh-CN --out bui
 
 
 > **测试安排（2026-11-17 更新）：全量汉化、文字校对与离线检查完成后，集中测试同一个完整包。中间版本只作开发检查点，不安排逐版验收；游戏由测试者手动运行，自动化不启动游戏。**
+
+文档口吻检查与工程 CI 使用相同入口，不需要游戏或字体输入。命中正文时退出 1，例外清单或输入有误时退出 2；检查只读，不自动改写措辞。规范反例按完整原行登记，真实来源说明不按“用户”关键词判错。具体规则和维护方法见[文档口吻检查](docs/DOCUMENT_VOICE_CHECK.md)。
 
 下文各带编号章节和旧测试计数均为对应阶段的历史证据，不是 2026-11-22 重建结果。
 

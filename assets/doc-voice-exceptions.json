@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "exceptions": [
+    {
+      "path": "docs/README_STANDARD.md",
+      "rule": "VOICE002",
+      "text": "| 已为用户完成字体替换。 | 已替换字体，覆盖范围见字形检查记录。 |",
+      "reason": "The standard deliberately contrasts a negative task-completion example with author-perspective wording."
+    },
+    {
+      "path": "docs/README_STANDARD.md",
+      "rule": "VOICE001",
+      "text": "| 根据用户要求，本项目采用独立语言目录。 | 翻译数据放在独立的语言目录，方便复用工具和添加其他语言。 |",
+      "reason": "The standard deliberately contrasts a negative request-report example with author-perspective wording."
+    },
+    {
+      "path": "docs/README_STANDARD.md",
+      "rule": "VOICE003",
+      "text": "| 建议用户下一步进行实机验收。 | 实机验证尚未完成，接下来检查菜单、字幕和存档。 |",
+      "reason": "The standard deliberately contrasts a negative next-step instruction with author-perspective wording."
+    }
+  ]
+}

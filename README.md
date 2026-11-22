@@ -30,12 +30,15 @@ Windows PC 固定 GOG 版本的可复用汉化工程：结构化译文、资源�
 ```powershell
 python -X utf8 -m unittest discover -s tests -q
 python -X utf8 tools/check_docs.py
+python -X utf8 tools/check_doc_voice.py
 python -X utf8 tools/audit_coverage.py --locale-dir locales/zh-CN
 python -X utf8 tools/audit_locale_policy.py --locale-dir locales/zh-CN
 python -X utf8 tools/translation_checks.py --locale-dir locales/zh-CN
 ```
 
 逐句审计和严格目录检查的已记录结果见基准更新记录。新增的 `python -X utf8 tools/validate_catalog.py examples/catalog.json --release` 只验证 8 条虚构示例，不接管本作目录，也不表示游戏验收通过。工程与严格目录 CI 分开运行；目录问题通过修正译文和精确语境处理，检查与通知保持启用。语言包及 x86 ASI 的真实构建前提、历史命令和恢复办法见[BUILDING](BUILDING.md)与[本地候选使用说明](docs/INTEGRATED_TESTING.md)。
+
+文档口吻检查与链接检查均在工程 CI 中运行。它只拦截明确的任务汇报措辞，保留规范反例和真实来源说明；规则、精确例外和人工复核边界见[文档口吻检查](docs/DOCUMENT_VOICE_CHECK.md)。
 
 ## 参与翻译与工程维护
 
