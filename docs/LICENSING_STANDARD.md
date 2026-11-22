@@ -1,6 +1,6 @@
 # Component Inventory and Attribution Standard
 
-The actual terms and authorship remain in [LICENSING](../LICENSING.md) and the existing formal notices. This migration does not replace a license, attribution or redistribution decision.
+The actual terms and authorship remain in [LICENSING](../LICENSING.md) and the existing formal notices. These recording requirements do not replace a license, attribution or redistribution decision.
 
 ## Component and release inventory
 

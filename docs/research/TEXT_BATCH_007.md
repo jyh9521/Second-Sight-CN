@@ -1,6 +1,6 @@
 # 007 原生文字批次与跨页错字
 
-Inspected existing original EXE and user-provided dump with Capstone; no game launch, attachment, or process operation.
+This investigation used Capstone to inspect the original EXE and a tester-provided dump; it did not launch, attach to, or operate the game process.
 
 ## Root cause
 

@@ -1,6 +1,6 @@
 # Remastered 材质加载器：离线兼容性分析
 
-本页只分析用户提供的 DLL 字节、导入/导出和静态调用链。没有执行 `LoadLibrary`、启动游戏、安装模组或验证画面。路径均相对本项目根目录；地址为 DLL 首选基址下的 VA，不是游戏 EXE 地址。
+本页只分析本地输入 DLL 的字节、导入/导出和静态调用链。没有执行 `LoadLibrary`、启动游戏、安装模组或验证画面。路径均相对本项目根目录；地址为 DLL 首选基址下的 VA，不是游戏 EXE 地址。
 
 ## 输入身份与证据
 
@@ -14,7 +14,7 @@
 | 导出 | 只有 `DirectInput8Create`，VA `0x1000F450` |
 | 静态分析 | pefile 2024.8.26、Capstone 5.0.7；未使用运行时反射/调用 |
 
-本地证据在 `build/remastered-assessment-20261117/native/loader-static.json` 与 `loader-focused-disassembly.txt`。前者记录输入 hash、完整导入/导出和十四段代码的文件偏移/hash；后者保留这些范围的汇编。REA 由主调查绑定了输入身份；本页深层控制流依据为上述 PE/Capstone 结果，不冒称已运行 Ghidra。
+本地证据在 `build/remastered-assessment-20261117/native/loader-static.json` 与 `loader-focused-disassembly.txt`。前者记录输入 hash、完整导入/导出和十四段代码的文件偏移/hash；后者保留这些范围的汇编。输入身份已通过 REA 确认；本页深层控制流依据为上述 PE/Capstone 结果，没有 Ghidra 运行结果。
 
 ## 1. 根目录 `dinput8.dll` 的冲突是确定的
 
@@ -29,7 +29,7 @@
 
 未发现 `InitializeASI` 导出或字面 `.asi` 扫描；已追踪的初始化/转发路径也没有加载其他 ASI 的步骤。因此直接用这份文件覆盖现有 Ultimate ASI Loader，不是保留 FusionFix 与汉化模块的安装方法。
 
-**候选方案（High-confidence deduction，不是实机通过）：**保留根目录 UAL，把这份 DLL 的独立副本以唯一 `.asi` 文件名交给 UAL 加载，材质目录保留在游戏工作目录。它的图形初始化在 DllMain 而不是 DirectInput8Create 内，因此无需通过其 DirectInput 导出才能开始注册钩子。该判断仍依赖 UAL 的插件加载规则、加载时机和下述 D3D9 链接兼容性；本轮没有把文件改名或安装来代替验证。
+**候选方案（High-confidence deduction，不是实机通过）：**保留根目录 UAL，把这份 DLL 的独立副本以唯一 `.asi` 文件名交给 UAL 加载，材质目录保留在游戏工作目录。它的图形初始化在 DllMain 而不是 DirectInput8Create 内，因此无需通过其 DirectInput 导出才能开始注册钩子。该判断仍依赖 UAL 的插件加载规则、加载时机和下述 D3D9 链接兼容性；这次离线调查没有改名或安装文件，也没有把布局推导当成运行验证。
 
 ## 2. 它不只是被动贴图文件
 
@@ -78,7 +78,7 @@ def replacement_id(d3dx_png_bytes: bytes) -> int:
 
 任意 PNG 编码器的压缩、过滤或元数据不同都会改变文件字节。用 Pillow 重新生成 PNG，或者直接对 DDS 做 CRC32/FNV/SHA，不构成本模块命中或不命中的证明。中文图集的潜在 hash 碰撞也需要同样的 D3DX 序列化输入，不能仅按本地 DDS 文件 hash 排除。
 
-当前汉化图集由独立模块提供，但进入 D3D9 后仍可能经过材质模块的 Stage 0 拦截。因此“资源路径不同”不等于图形层完全隔离。新字形图集和原字库都要纳入用户联合测试。
+当前汉化图集由独立模块提供，但进入 D3D9 后仍可能经过材质模块的 Stage 0 拦截。因此“资源路径不同”不等于图形层完全隔离。新字形图集和原字库都要纳入联合实机测试。
 
 ## 4. 替换范围、默认值与体验因素
 
@@ -102,18 +102,18 @@ def replacement_id(d3dx_png_bytes: bytes) -> int:
 
 Reset 钩子 `0x1000A270` 处理覆盖层设备资源及原 Reset，再刷新渲染目标信息，没有观察到清除替换映射/已处理集合。设备 detour 注册表也没有纹理对象 Release 钩子。上述限定路径中未发现随原纹理释放或关卡切换自动删除对应替换项的机制。
 
-由此存在两项 **High-confidence deduction**：替换纹理可能跨场景累积；原纹理指针被回收并复用时，长期保存的指针 key 可能命中陈旧项。它们不是本轮已复现的内存泄漏或显示故障。实际驱动显存管理、加载范围和场景生命周期还需用户测试。
+由此存在两项 **High-confidence deduction**：替换纹理可能跨场景累积；原纹理指针被回收并复用时，长期保存的指针 key 可能命中陈旧项。这次离线调查并未复现内存泄漏或显示故障。实际驱动显存管理、加载范围和场景生命周期还需实机测试。
 
 SetTexture 路径只判断 Stage 0 和 GetType()==3，没有读取 `GetLevelDesc().Usage` 来排除 `D3DUSAGE_RENDERTARGET`，因此 **2D render-target 纹理没有被这条路径明确排除**。图集中看起来像整帧画面的内容，不能只凭截图就断言没有用途，但应单独验证命中对象与效果。
 
-原游戏 EXE 的 PE Characteristics 为 `0x010E`，未设置 `IMAGE_FILE_LARGE_ADDRESS_AWARE` 的 `0x20` 位。结合 32 位宿主和长期替换缓存，大量 8192×8192 材质应作为单独的内存/稳定性验收项，不默认加入第一轮中文 PoC。单张全 mip 的 8192² DXT5 仅压缩纹理数据就约 85.3 MiB；磁盘总大小既不等于同一时刻显存占用，也不代表低运行内存成本。本轮不改 EXE 的 LAA 标志。
+原游戏 EXE 的 PE Characteristics 为 `0x010E`，未设置 `IMAGE_FILE_LARGE_ADDRESS_AWARE` 的 `0x20` 位。结合 32 位宿主和长期替换缓存，大量 8192×8192 材质应作为单独的内存/稳定性验收项，不默认加入第一轮中文 PoC。单张全 mip 的 8192² DXT5 仅压缩纹理数据就约 85.3 MiB；磁盘总大小既不等于同一时刻显存占用，也不代表低运行内存成本。这次离线调查未改 EXE 的 LAA 标志。
 
 ## 6. 推荐的联合验收顺序
 
 1. 保留原 PoC 001，先确认 FusionFix + 汉化三个场景的基线。
 2. 另做联合副本，保持 UAL、FusionFix 和 Localization 原 hash；材质加载器作为独立候选模块，材质目录位于游戏工作目录。
-3. 用户手动验证菜单、开场/实际字幕、PDA，再比较同一场景材质开关前后；同时检查控制台、键鼠和覆盖层。
+3. 手动验证菜单、开场/实际字幕、PDA，再比较同一场景材质开关前后；同时检查控制台、键鼠和覆盖层。
 4. 验证读档/关卡切换、Alt-Tab/设备重置、不同窗口模式、纹理加载延迟及显存/进程内存。
 5. 单独移除候选材质模块即可回到已知 PoC 文件组合；不要覆盖根目录 UAL 来实现切换。
 
-本轮结论：**存在保留 UAL 的集成候选，直接覆盖安装确定有加载器冲突；完整三方共存尚待用户实机验收。**
+离线证据支持保留 UAL 的集成候选；直接覆盖安装则确定有加载器冲突。**完整三方共存尚待实机验收。**

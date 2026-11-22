@@ -1,6 +1,6 @@
 # Second-Sight-CN 维护入口
 
-本仓库按可复用、多语言本地化工程维护。先读 [README](README.md) 和 [本轮基准合并](docs/BASELINE_REFRESH_20261122.md)及[规范迁移记录](docs/MIGRATION.md)，确认当前版本、事实来源与本次任务。随后读取[项目适配](docs/PROJECT_CONTRACT.md)及[工具迁移验收](docs/BASELINE_ADOPTION.md)。
+本仓库按可复用、多语言本地化工程维护。先读 [README](README.md) 和 [基准合并记录](docs/BASELINE_REFRESH_20261122.md)及[规范迁移记录](docs/MIGRATION.md)，确认当前版本、事实来源与修改范围。随后读取[项目适配](docs/PROJECT_CONTRACT.md)及[工具迁移验收](docs/BASELINE_ADOPTION.md)。
 
 ## 按任务读取
 

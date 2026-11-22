@@ -84,7 +84,7 @@ Residual-source-language searches are heuristics with false positives and missed
 
 The test-release label does not permit known corruption or known progression-blocking behavior to be described as usable.
 A completed sampled runtime plan is not 100% observed-unit coverage. A claim that every included unit was verified in-game requires runtime coverage of 100%; otherwise publish the exact sample/plan scope.
-For this baseline or a standalone tool without game inputs/runtime, report document/tool verification separately; G0-G4 game results are not applicable until a game integration exists.
+For a documentation baseline or a standalone tool without game inputs/runtime, report document/tool verification separately; G0-G4 game results are not applicable until a game integration exists.
 “Complete for declared scope” is not proof that undiscovered resources do not exist. Reserve a whole-game claim for a defensible full inventory and coverage record.
 Fixing a known issue requires a regression result and a tested candidate, not just a code change.
 

@@ -2,11 +2,11 @@
 
 ## 用户现象与已观测证据
 
-用户报告 001 双击后无反应，002 显示 ReMade 的 `D3D9 Shader & Texture Tools` 窗口后退出。该窗口不是报错框，也不证明高清纹理已成功替换。
+手动测试反馈记录：001 双击后无反应，002 显示 ReMade 的 `D3D9 Shader & Texture Tools` 窗口后退出。该窗口不是报错框，也不证明高清纹理已成功替换。
 
 2026-11-17 的 Windows Application Error/WER 与两份既有转储均指向同一故障：`SecondSight.FusionFix.asi + 0x519E5`，异常 `0xC0000005`，读取地址 0。记录的指令为 `FF 30`（`push dword ptr [eax]`），EAX=0；对应 pattern 对象的匹配向量 begin/end/capacity 均为 0。两份转储的模块清单均没有 `SecondSight.Localization.asi`，002 的 UAL 日志止于 FusionFix 加载后。
 
-这是用户实际启动产生的证据。本轮分析没有启动、附加或操作游戏；只读取既有日志/转储，静态扫描文件，并运行自有离线宿主。转储未包含完整游戏代码及所有堆页；缺失内存保持未知，未冒称完整进程重放。REA 确认了输入 PE 身份，但 Ghidra 的 JDK 前置条件未满足；指令、上下文及签名证据来自本项目 minidump 读取器、pefile 和 Capstone。
+这些日志和转储来自测试者的实际运行。003 阶段的离线分析没有启动、附加或操作游戏；只读取既有日志/转储，静态扫描文件，并运行自有离线宿主。转储未包含完整游戏代码及所有堆页；缺失内存保持未知，因此这不是完整进程重放。REA 确认了输入 PE 身份，但 Ghidra 的 JDK 前置条件未满足；指令、上下文及签名证据来自本项目 minidump 读取器、pefile 和 Capstone。
 
 ## 根因与范围
 
@@ -50,14 +50,14 @@ python -X utf8 tools/startup_compat.py probe --image build/startup-003/MODIFIED_
 
 `ROLLBACK.sh` 恢复另一个 `ROLLBACK_TEST.image`，验证逐字节恢复，并保留修改产物。四份证据位于 `build/startup-003/`：`MODIFIED_FILE.image`、`DIFF_FILE.json`、`VERIFICATION.txt`、`ROLLBACK.sh`。已有转储与源分析证据保存在 `build/startup-investigation/`，不提交私人路径清单、转储或完整资产。
 
-## 用户下一次只需验证启动
+## 003 的启动验证重点
 
-003 继续包含完整高清材质、FusionFix 和中文样本。请用户手动启动 003，先确认能否进入主菜单，不急着测试全部字幕/PDA。
+003 继续包含完整高清材质、FusionFix 和中文样本。该阶段的手动测试先确认能否进入主菜单，再考虑全部字幕/PDA。
 
-预期日志：`game/scripts/SecondSight.Compatibility.log` 出现 `COMPAT APPLIED`，UAL 日志随后记录 FusionFix、本地化模块的加载。本地化日志再结合实际菜单截图判断。以上是预期，不是已观测的 003 运行结果。
+预期日志：`game/scripts/SecondSight.Compatibility.log` 出现 `COMPAT APPLIED`，UAL 日志随后记录 FusionFix、本地化模块的加载。本地化日志再结合实际菜单截图判断。以上是 003 交付时的预期，不是当时已观测的运行结果。
 
-**状态：已完成针对既有启动故障的离线修正；003 是否成功进入菜单，以及后续画面/音频/输入/场景切换，仍待用户验收。**
+**003 交付时的状态：既有启动故障的离线修正已完成；能否成功进入菜单，以及后续画面/音频/输入/场景切换，仍待手动验收。**
 
 ## 后续用户结果（003 → 004）
 
-003 的用户日志已确认兼容适配生效，FusionFix 和本地化 ASI 都完成加载；字体资源已读、32 条 BS 已替换。但用户未进入主菜单，反复失焦后在原 EXE 的另一处纹理路径退出。上述原有离线证据保持不变；新故障、无边框要求与当前待验收状态见[004 记录](STARTUP_004.md)。
+003 的手动运行日志已确认兼容适配生效，FusionFix 和本地化 ASI 都完成加载；字体资源已读、32 条 BS 已替换。但测试者未进入主菜单，反复失焦后在原 EXE 的另一处纹理路径退出。上述原有离线证据保持不变；新故障、无边框配置与 004 当时的待验收状态见[004 记录](STARTUP_004.md)。

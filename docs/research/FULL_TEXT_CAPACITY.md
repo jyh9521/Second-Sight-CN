@@ -3,7 +3,7 @@
 本页记录固定 GOG PC EXE 的离线证据与补丁契约，不代表实机验收。
 EXE SHA-256：`4092a8d1fb042dffe9fb95e2185f32cb80390299145e8d453a5e909a06d35fda`，大小 5,484,544。
 机械地址、原字节、替换字节和逐 ID 消费者见 `assets/full-text-contracts.json`。
-本轮未启动、附加或操作游戏，未修改原游戏 EXE。
+这次容量调查未启动、附加或操作游戏，未修改原游戏 EXE。下文保留全量容量扩展时的开发检查点状态。
 
 ## 已验证：6 页字体可扩展为 6142 个有效字位
 
@@ -77,7 +77,7 @@ EXE SHA-256：`4092a8d1fb042dffe9fb95e2185f32cb80390299145e8d453a5e909a06d35fda`
 
 ## FusionFix 固定版本写点核对
 
-核对本地 Git object 中固定 commit `7bce79ffaeee61f95db59a68b35a150cd8644223` 的原源码，而非 checkout 当前 HEAD。已有启动适配器四处契约应用于只读内存镜像后，27个直接pattern全部唯一匹配；以每处pattern后96字节作保守代码写点包络，与本轮 wrap入口、七处font运算、两处compose调用、两处独立硬编码文本push共12个跨度均不相交。最近的文本钩子仍为 `0x612BC0/0x613330`；它们只调整 HUD 位置，本轮保留入口。原文件有旧JMP，不能跳过四处兼容契约就声称pattern匹配。
+核对本地 Git object 中固定 commit `7bce79ffaeee61f95db59a68b35a150cd8644223` 的原源码，而非 checkout 当前 HEAD。已有启动适配器四处契约应用于只读内存镜像后，27个直接pattern全部唯一匹配；以每处pattern后96字节作保守代码写点包络，与容量扩展新增的 wrap入口、七处font运算、两处compose调用、两处独立硬编码文本push共12个跨度均不相交。最近的文本钩子仍为 `0x612BC0/0x613330`；它们只调整 HUD 位置，容量扩展保留入口。原文件有旧JMP，不能跳过四处兼容契约就声称pattern匹配。
 
 同一 profile 保存固定源文件 SHA、pattern契约文件和核对结果。ComVars 的动态 aspect/margin 写入由已定位的数据引用决定，不落在上述文本代码跨度；D3D9Options 接口钩子作用于设备/导入表，不是新font内层指令。字库仍使用原资源加载器和六个描述符，没有增加自建D3D纹理或更换设备生命周期。这里证明静态写点无重叠，不把它提升为mod加载次序、高清材质与设备丢失恢复的实机兼容结论。
 
@@ -85,7 +85,7 @@ EXE SHA-256：`4092a8d1fb042dffe9fb95e2185f32cb80390299145e8d453a5e909a06d35fda`
 
 工具与自有 x86 host 测试覆盖编码往返、6144 格唯一定位、DDS 尺寸、7 处 patch 原字节、token 完整性、可写 wrap、逐行字节帽、延迟绑定调用者白名单、错误宿主门禁、owned-memory 回滚。测试不会执行原 EXE 指令。
 
-全量 catalog 合并后，预算测试必须重新运行；早先菜单/PDA 版本测试通过不等于全量通过。字体观感、窗口模式、材质、实际页布局、剧情时序与完整通关仍需用户游戏测试。未证明的路径以 manifest 的 `bs_binding.deferred_ids` 单列，不混入 direct 数量。
+全量 catalog 合并后，预算测试必须重新运行；早先菜单/PDA 版本测试通过不等于全量通过。字体观感、窗口模式、材质、实际页布局、剧情时序与完整通关仍需游戏内手动测试。未证明的路径以 manifest 的 `bs_binding.deferred_ids` 单列，不混入 direct 数量。
 
 ### 本开发检查点实测
 
@@ -95,7 +95,7 @@ EXE SHA-256：`4092a8d1fb042dffe9fb95e2185f32cb80390299145e8d453a5e909a06d35fda`
 - own host 分别解析 synthetic.bin 与实际 locale.bin：`HOST PASS: pack; malformed-input rejection; token boundaries; memory rollback; wrong-host gate; no game launched`，均退出0。
 - 静态 inspector：`RESULT static renderer inspection PASS; original SHA256 unchanged; game not executed`，退出0。
 
-这只是全量工程开发检查点，不是最终测试包，不要求用户测试中间版本；未定位旧条目和位图文字的边界仍单列。
+此处记录的是全量工程开发检查点，不是最终测试包；中间版本不安排实机验收，未定位旧条目和位图文字的边界仍单列。
 
 ## 未定位旧条目的进一步有界核查
 
@@ -108,10 +108,10 @@ EXE SHA-256：`4092a8d1fb042dffe9fb95e2185f32cb80390299145e8d453a5e909a06d35fda`
 - `0x4B6DD0: 68 A8 AA 7D 00`：Quick scroll → 快速滚动。4B6340把指针存object+128；4B76F0的四个footer槽步长255，前缀VT4和空格及NUL占4字节，原串预算251。当前20编码字节，构建与运行时更保守限定64
 - `0x576A14: 68 80 C2 7D 00`：Button inoperative → 按钮不可用。639B50先wrap再strncpy到256槽，当前25编码字节；64字节上限且拒绝控制码，使自有wrap即使逐字节增加LF也低于128，保留NUL余量
 
-这些消费链已静态证实，但原始发行资产暂未发现激活两个提示的参数：47处直接控件caller未带80000，已恢复120条SETU回调记录未含index32。覆盖是防御性处理，不声称用户已触发。旧主机暂停菜单和CONTROLS路径不属于PC已识别PDA暂停路径，未据名字直接增加新钩子。
+这些消费链已静态证实，但原始发行资产暂未发现激活两个提示的参数：47处直接控件caller未带80000，已恢复120条SETU回调记录未含index32。覆盖是防御性处理，尚无手动测试触发这两个提示的证据。旧主机暂停菜单和CONTROLS路径不属于PC已识别PDA暂停路径，未据名字直接增加新钩子。
 
 ## 一张UI位图
 
 `ui-textures.json`提供文案与布局，`ui_textures.py`从固定思源黑体和几何框线生成，不编辑或上传原图。固定资源 `textures/misc/nse_tv/loading.dds` 在两个storymem包内为相同16512字节；新图同256×64/DXT3、原青色、透明背景及垂直翻转方向。构建校验全部副本源SHA，并生成正向预览。原字号样式是普通无衬线；新文字为“正在载入”“请稍候”，保留空进度框。
 
-SLP资源数为7（六字库页加此UI图），读写hook只新增一个精确允许名称/尺寸，不开放任意资源替换。用户高清输入不变。版权/公司logo维持原图；没有把BS313/314的翻译算作版权位图替换。
+SLP资源数为7（六字库页加此UI图），读写hook只新增一个精确允许名称/尺寸，不开放任意资源替换。外部高清输入不变。版权/公司logo维持原图；没有把BS313/314的翻译算作版权位图替换。

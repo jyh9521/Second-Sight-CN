@@ -2,11 +2,11 @@
 
 > 本页保留 2026-11-17 对应阶段的记录。2026-11-22 的规范合并、参考工具和当前离线检查见[基准更新记录](BASELINE_REFRESH_20261122.md)；历史失败不作为当前失败数量。
 
-日期：2026-11-17。采用用户提供的 Revision 2.1 基准；源文件逐项大小及 SHA-256 见[来源清单](../assets/localization-baseline.json)。基准原目录只读，旧本地 `AGENTS.md` 与 `LOCALIZATION_STANDARD.md` 已在忽略的 `build/baseline-adoption-20261117/before/` 留存，工作树中由新规范取代，不保留第二套生效规则。
+日期：2026-11-17。采用本地的 Revision 2.1 基准；源文件逐项大小及 SHA-256 见[来源清单](../assets/localization-baseline.json)。基准原目录只读，旧本地 `AGENTS.md` 与 `LOCALIZATION_STANDARD.md` 已在忽略的 `build/baseline-adoption-20261117/before/` 留存，工作树中由新规范取代，不保留第二套生效规则。
 
 ## 已读取及采用范围
 
-已读四个必读文件：AGENTS、LOCALIZATION_STANDARD、ACCEPTANCE、README_STANDARD；按路由读取 DATA_CONTRACT、TRANSLATING、中文 STYLE、ASSET_LOCALIZATION、TECHNICAL、FILE_FORMATS、PITFALLS、BUILDING、INSTALLATION_STANDARD、LICENSING、KNOWN_ISSUES，并参考 MIGRATION。上述必读/路由文档无缺失。
+迁移先核对四个必读文件：AGENTS、LOCALIZATION_STANDARD、ACCEPTANCE、README_STANDARD；按路由读取 DATA_CONTRACT、TRANSLATING、中文 STYLE、ASSET_LOCALIZATION、TECHNICAL、FILE_FORMATS、PITFALLS、BUILDING、INSTALLATION_STANDARD、LICENSING、KNOWN_ISSUES，并参考 MIGRATION。上述必读/路由文档无缺失。
 
 采用通用核心、验收、数据、资源、安装、README 规范及中文 STYLE；引入基准的句末策略与文档链接检查参考实现。AGENTS 改为本项目短路由。项目现有技术分析、工具、译文、许可证、格式及历史失败记录保留，只修正文档中的当前状态和冲突条款。没有复制模板中的 TBD、空格式表、示例目录或虚构安装器。
 
@@ -16,7 +16,7 @@
 
 | 旧条款/现状 | 新规范及影响 | 处理依据 |
 |---|---|---|
-| TRANSLATING「非剧情文本只有一句话」；旧检查器整条含逗号或多句即豁免 | 用户明确逐个逻辑句判断；旧逻辑漏报多句中的单句 | 以用户最新明确准则与 STYLE 为权威；不改写个人偏好。新策略已接入原检查器和构建门禁；未自动改译文 |
+| TRANSLATING「非剧情文本只有一句话」；旧检查器整条含逗号或多句即豁免 | 新准则按每个逻辑句判断；旧逻辑漏报多句中的单句 | 以 STYLE 中明确的逐句准则为权威；保留原定中文写法。新策略已接入原检查器和构建门禁；未自动改译文 |
 | 旧 AGENTS/core 是忽略的本地副本 | 基准要求团队/CI可读、来源可追踪 | 替换旧生效规范并跟随源码提交，原副本仅作本地证据 |
 | 通用示例使用 UTF-8 源 hash、opaque ID 与状态枚举 | 本项目用 CP1252 字节 hash、稳定分组 ID 和旧 status | 保留已验证的源绑定语义，记录适配差异；不重算指纹、不把旧字符串状态提升为 reviewed |
 | 文档「全量首轮译文完成」「测试包」容易被理解为完整验收 | ACCEPTANCE 将数据、资源、运行、发行分开；test release 也有 G3/G4 前置条件 | 保留历史条目计数，当前称本地实验候选；翻译、审校、运行覆盖分别列示 |
@@ -36,10 +36,10 @@
 
 ## 后续可执行工作与需要的材料
 
-1. 本地已有原游戏、字体与模组输入，无需用户重新下载。先逐条审查上述 27 条及角色归属，修正明确标点，建立源/目标绑定审校记录；完成数据门禁后再重建小规模资源回放。
+1. 本地已有原游戏、字体与模组输入，可直接用于后续离线验证。先逐条审查上述 27 条及角色归属，修正明确标点，建立源/目标绑定审校记录；完成数据门禁后再重建小规模资源回放。
 2. G0：将已生成的安装输入 hash 清单接入构建前置校验，补齐未知/混合/改动输入拒绝测试；当前只读清单不算门禁完成。
 3. G2：复用 BS/PDA 回写与原生切页回放，加新规则对应资源读回，保留变更前后及隔离回滚证据。
-4. G3：全量文字及离线检查完成后，用户提供候选号、分辨率、菜单/剧情字幕/PDA 长文截图及复现路径。未要求现在测试，不自动启动游戏。007 的画面修复仍待用户观察。
+4. G3：全量文字及离线检查完成后，手动验收需记录候选号、分辨率、菜单/剧情字幕/PDA 长文截图及复现路径。该阶段尚未安排测试，自动化不启动游戏。007 的画面修复仍待运行观察。
 5. G4：公开发行前需要确定只含可分发文件的补丁形态，补全安装/升级/恢复/卸载验证；第三方 FusionFix 源许可与二进制标识差异、ReMade 再分发条件仍需对应许可材料，不能从“兼容”推导授权。
 
 商店精确修订号/地区未提供，当前只承诺固定 hash。对动态玩家输入、字幕时间轴及未定位旧文本的运行路径仍保持未知；需要具体场景/存档或可复现画面时再列出目标材料。

@@ -1,12 +1,12 @@
 # 构建与离线验证
 
-> 共享构建要求见[构建规范](docs/BUILD_STANDARD.md)、[安装与恢复](docs/INSTALLATION_STANDARD.md)和[验收标准](docs/ACCEPTANCE.md)。本页保留本作实际输入、命令与历史结果；规范迁移未重建游戏产物。
+> 共享构建要求见[构建规范](docs/BUILD_STANDARD.md)、[安装与恢复](docs/INSTALLATION_STANDARD.md)和[验收标准](docs/ACCEPTANCE.md)。本页记录实际输入、构建命令和对应阶段的历史结果；规范迁移不重建游戏产物。
 
 > 当前检查点：[013 完整候选](docs/DISPLAY_013.md)定向隔离错贴、提升主菜单中间画布分辨率、修正 3D 地图视口；本地保留 012/013。旧阶段的字库和测试计数仅作历史记录。
 
 ## 新规范只读审计入口
 
-从仓库根目录运行（本轮结果见[基准更新记录](docs/BASELINE_REFRESH_20261122.md)）：
+从仓库根目录运行（基准采用时的结果见[基准更新记录](docs/BASELINE_REFRESH_20261122.md)）：
 
 ```powershell
 python -X utf8 tools/check_docs.py
@@ -16,7 +16,7 @@ python -X utf8 tools/audit_locale_policy.py --locale-dir locales/zh-CN --out bui
 当前逐句审计结果单独记录；参考 schema 可用 `python -X utf8 tools/validate_catalog.py examples/catalog.json --release` 检查，结果不替代实际目录检查。新输入清单工具 `tools/inventory_inputs.py --help` 只生成原始输入清单，不表示完整 G0 门禁已实现；实际本地命令在 VERIFICATION 中。公开安装器/升级卸载事务未实现，适用要求见[安装标准](docs/INSTALLATION_STANDARD.md)。
 
 
-> **交付约定（2026-11-17 更新）：先完成全量汉化、文字校对与离线检查，再一次性交由用户测试。中间版本只作开发检查点，不再要求用户逐版验收；自动化不启动游戏。**
+> **测试安排（2026-11-17 更新）：全量汉化、文字校对与离线检查完成后，集中测试同一个完整包。中间版本只作开发检查点，不安排逐版验收；游戏由测试者手动运行，自动化不启动游戏。**
 
 下文各带编号章节和旧测试计数均为对应阶段的历史证据，不是 2026-11-22 重建结果。
 
@@ -78,7 +78,7 @@ $Root = (Get-Location).Path
 
 `tools/stage_poc.py` 重新构建语言包与 ASI、运行自有离线宿主，再复制原游戏、固定 FusionFix 与可选 ReMade 输入。它不启动游戏，不加载第三方 DLL；拒绝已有输出、输入/输出重叠和目录联接，核对构建前后原安装及第三方输入的 hash。
 
-以下是后续交付轮的命令，不是当前要求执行的打包或测试步骤。先完成[交付门槛](docs/FULL_LOCALIZATION.md)，再把 `$Package` 设为新的递增编号路径，勿覆盖已有 012/013：
+以下命令用于后续完整包构建，不在规范迁移时执行。先完成[交付门槛](docs/FULL_LOCALIZATION.md)，再把 `$Package` 设为新的递增编号路径，勿覆盖已有 012/013：
 
 ```powershell
 # $Package 由交付轮指定，例如 dist/poc-zh-CN-NNN 中实际的新三位编号
@@ -96,13 +96,13 @@ HD 模式保持 ReMade 的 `dinput8.dll`，将 FusionFix 自带 UAL 原字节复
 
 新包完整校验通过后，构建器按递增编号保留最近两个受管包。`tools/package_retention.py` 生成带清单 hash 的计划；`tools/prune_test_packages.ps1` 验证绝对路径位于仓库 `dist/`、无联接、清单和 EXE 身份一致，且副本未被运行，再删除旧包。计划保存在 `build/package-retention/<包名>/retention-plan.json`。
 
-失败/未完成/无法识别的目录、外部输入与研究记录不自动删除。保留规则按全局包编号排序，跨语言也要使用新的编号。删除旧包前先另存存档、配置和日志并校验，只有已验证备份的受管旧包才进入清理。历史上 006 校验后删除了 004（9,233,301,740 字节），当时保留 005/006；当前目录为 012/013，本轮不执行清理。旧 `build/poc-20261117/runtime` 本轮只读确认仍存在；此前清理未执行，未将它记为已删除。研究证据不属于受管包保留目录。
+失败/未完成/无法识别的目录、外部输入与研究记录不自动删除。保留规则按全局包编号排序，跨语言也要使用新的编号。删除旧包前先另存存档、配置和日志并校验，只有已验证备份的受管旧包才进入清理。历史上 006 校验后删除了 004（9,233,301,740 字节），当时保留 005/006；当前目录保留 012/013，规范迁移没有触发清理。旧 `build/poc-20261117/runtime` 在原记录中只读确认仍存在，对应清理未执行。研究证据不属于受管包保留目录。
 
 `--verify` 只检查清单文件与固定依赖，不运行游戏；手动改配置、禁用模块后会报告差异，不代表实机故障。
 
 ### PoC 002 加载器历史证据
 
-以下是当时的回滚流程与留存证据，不代表 001/002 启动成功。001 已按两版保留规则删除；重做该历史实验须自行提供相应基线，而非重新使用已删除目录。003/004 的历史验证见下文；这些命令和旧测试计数不替代本轮全量集成检查。
+以下是当时的回滚流程与留存证据，不代表 001/002 启动成功。001 已按两版保留规则删除；重做该历史实验须自行提供相应基线，而非重新使用已删除目录。003/004 的历史验证见下文；这些命令和旧测试计数只适用于对应历史版本，新的完整候选仍需单独检查。
 
 ```powershell
 python -X utf8 tools/verify_integration.py prepare --baseline dist/poc-zh-CN-001 --package dist/poc-zh-CN-002 --out build/integration-002
@@ -159,11 +159,11 @@ bash build/resource-probe-local/ROLLBACK.sh build/resource-probe-local/ROLLBACK_
 
 ## 历史检查点与发布记录
 
-初始评估完成 15 项合成测试、258 个 PAK 的结构检查和资源探针回滚，历史日志在本地 `build/assessment-20261117/VERIFICATION.txt`，摘要见[初始评估](docs/ASSESSMENT_2026-11-17.md)。PoC 001 当时完整测试为 **49 项合成测试通过**；MSVC x86 构建与离线宿主通过，语言包为 32 条 BS、4 条 PDA、92 个字形、6 张图集，PoC 001 的 299 个清单文件校验通过，原安装 305 个文件保持不变。本轮未启动游戏，不把这些结果写成实机验收。
+初始评估完成 15 项合成测试、258 个 PAK 的结构检查和资源探针回滚，历史日志在本地 `build/assessment-20261117/VERIFICATION.txt`，摘要见[初始评估](docs/ASSESSMENT_2026-11-17.md)。PoC 001 当时完整测试为 **49 项合成测试通过**；MSVC x86 构建与离线宿主通过，语言包为 32 条 BS、4 条 PDA、92 个字形、6 张图集，PoC 001 的 299 个清单文件校验通过，原安装 305 个文件保持不变。这组检查未启动游戏，仅验证离线行为和文件状态。
 
-每次构建记录输入/产物 hash、工具版本、修改字段、命令与退出状态。仅提交源码、原创译文和合成测试；不提交原版资产或完整隔离副本。正式发布前还需完成用户验收和[许可检查](LICENSING.md)。
+每次构建记录输入/产物 hash、工具版本、修改字段、命令与退出状态。仅提交源码、原创译文和合成测试；不提交原版资产或完整隔离副本。正式发布前还需完成游戏内验收和[许可检查](LICENSING.md)。
 
-PoC 002 新增分离加载器、完整材质输入身份和最近两版保留流程；003 当时合成测试为 **84 项通过**。三者运行时共存继续由用户验证。
+PoC 002 新增分离加载器、完整材质输入身份和最近两版保留流程；003 当时合成测试为 **84 项通过**。三者运行时共存仍待手动测试。
 
 ## PoC 003 启动兼容回归（历史）
 
@@ -175,7 +175,7 @@ $Root = (Get-Location).Path
 python -X utf8 tools/startup_compat.py preflight --exe "$Game/secondsight.EXE"
 ```
 
-原始离线探针应失败（23/27、退出 2），原生适配器处理后的分析图像为 27/27、退出 0；另一副本回滚恢复原始字节与原始缺失签名，回滚命令退出 0。证据位于 `build/startup-003/`；完整方法、地址、用户日志与局限见[启动兼容记录](docs/STARTUP_COMPATIBILITY.md)。这些命令不运行任何游戏指令；003 用户测试后来确认越过加载故障，但在另一处纹理路径退出；后续 004 的用户菜单/短 PDA 可见反馈见[已知问题](docs/KNOWN_ISSUES.md)。
+原始离线探针应失败（23/27、退出 2），原生适配器处理后的分析图像为 27/27、退出 0；另一副本回滚恢复原始字节与原始缺失签名，回滚命令退出 0。证据位于 `build/startup-003/`；完整方法、地址、测试者提供的运行日志与局限见[启动兼容记录](docs/STARTUP_COMPATIBILITY.md)。这些命令不运行任何游戏指令；003 的手动测试反馈随后确认越过加载故障，但在另一处纹理路径退出；后续 004 的菜单/短 PDA 可见反馈见[已知问题](docs/KNOWN_ISSUES.md)。
 
 ## PoC 004 无边框策略与配置回滚（历史）
 
@@ -186,7 +186,7 @@ python -X utf8 tools/verify_window_mode.py prepare --source FusionFix/scripts/Se
 python -X utf8 tools/verify_window_mode.py evidence --out build/window-004
 ```
 
-证据目录需尚不存在；已生成时选新目录。BASELINE 退出 2（仍为独占全屏），MODIFIED/ROLLBACK 退出 0；回滚只恢复独立配置副本，交付包保持无边框。实际失焦与退出原因仍待用户实验，详见[004 记录](docs/STARTUP_004.md)。
+证据目录需尚不存在；已生成时选新目录。BASELINE 退出 2（仍为独占全屏），MODIFIED/ROLLBACK 退出 0；回滚只恢复独立配置副本，交付包保持无边框。实际失焦与退出原因仍待手动复测，详见[004 记录](docs/STARTUP_004.md)。
 
 ## 字体、名词表与标点检查
 
@@ -199,7 +199,7 @@ python -X utf8 tools/verify_poc.py prepare --game-root $Game --locale-build buil
 python -X utf8 tools/verify_poc.py evidence --out build/editorial-validation-005
 ```
 
-证据目录需尚不存在。这一历史编辑检查点为 104 项测试通过；旧译文夹具触发两条句号错误，修订后检查通过。当时只生成语言包与回滚证据，未更新 004 或另建完整副本。当前全量工程已继续推进，不能将这段历史当作最新计数或要求用户验收 004。
+证据目录需尚不存在。这一历史编辑检查点为 104 项测试通过；旧译文夹具触发两条句号错误，修订后检查通过。当时只生成语言包与回滚证据，未更新 004 或另建完整副本。这段记录只说明当时的测试数量和产物；后续验收面向全量候选，不回到 004。
 
 ## 分目录译文与长 PDA（005 起采用）
 
@@ -221,7 +221,7 @@ python -X utf8 tools/verify_poc.py evidence --out build/pda-evidence-005
 
 ## 007 原生指令错字回归
 
-依赖增加固定 `unicorn==2.1.4`。`build_runtime.ps1` 同时输出自有模块的 `.map`，回放从MAP定位已编译的三个批次钩子，不复写一套Python修复逻辑。仅把用户原版EXE映射进离线CPU模拟器；不在Windows启动、附加或操作游戏。
+依赖增加固定 `unicorn==2.1.4`。`build_runtime.ps1` 同时输出自有模块的 `.map`，回放从MAP定位已编译的三个批次钩子，不复写一套Python修复逻辑。仅把本地提供的原版EXE映射进离线CPU模拟器；不在Windows启动、附加或操作游戏。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_runtime.ps1 -Out build/runtime-007
@@ -253,7 +253,7 @@ python -X utf8 tools/inspect_integration.py --exe "$Game/secondsight.EXE" --fusi
 
 分别退出 0：自有构建通过、五条源绑定及八处指令匹配、27 条固定 FusionFix pattern 的写区间与 18 处汉化补丁不重叠。最后一条要求已缓存的固定上游 Git 对象；工具拒绝将任意上游版本视为已审计版本。
 
-字号回归四件产物需要新的 `build/` 证据子目录，先保存修改前自有 `src/localization.cpp` 为其中的 `BASELINE.cpp`。本轮已保存，执行命令如下（已有证据时不要再次 prepare）：
+字号回归四件产物需要新的 `build/` 证据子目录，先保存修改前自有 `src/localization.cpp` 为其中的 `BASELINE.cpp`。该阶段已保存原件，执行命令如下（已有证据时不要再次 prepare）：
 
 ```powershell
 python -X utf8 tools/verify_subtitle_fix.py prepare --out build/subtitle-008/verification --game-root $Game --baseline-package dist/poc-zh-CN-007 --runtime build/runtime-subtitle-008
@@ -262,7 +262,7 @@ python -X utf8 tools/verify_subtitle_fix.py evidence --out build/subtitle-008/ve
 
 BASELINE 子检查退出 1（固定字号，预期红），MODIFIED 退出 0（12/12 联合布局例），ROLLBACK 退出 0（独立文件恢复 007 hash，独立内存恢复旧布局）；总 evidence 退出 0。真实编译 wrapHook 在基线/修改/恢复均保留，只改变字号两点。最终 GPU、操作系统分配及现场状态是明确的合成边界；不是像素或游戏内验证。`ROLLBACK.sh` 只针对命名夹具，不是安装器；再次运行 evidence 前须重新建立未恢复的独立夹具。
 
-明确提供的转储可只读检查；新增对白字幕不再以提供转储为前置条件。以下保留首轮调查的**未执行示例**，`$Dump` 必须由用户提供具体路径；工具不启动或采集进程：
+测试者提供的转储可供只读检查；新增对白字幕不依赖补充转储。以下保留首轮调查的**未执行示例**，`$Dump` 指向测试者明确提供的具体路径；工具不启动或采集进程：
 
 ```powershell
 python -X utf8 tools/inspect_subtitle_dump.py --dump $Dump --expected-candidate 007 --out build/subtitle-008/voice-audit/current-007.json

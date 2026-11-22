@@ -2,7 +2,7 @@
 
 ## 已确认的失败原因
 
-用户报告近期持续收到 GitHub 构建失败邮件。本次直接读取 Actions 运行、job、step 和日志，确认失败发生在严格译文目录门禁，**不是 C++ 编译失败**：
+持续出现的 GitHub 构建失败邮件触发了这次排查。Actions 的运行、job、step 和日志确认，失败发生在严格译文目录门禁，**不是 C++ 编译失败**：
 
 | 运行 | 源码 | 工程 job | 目录 job |
 |---|---|---|---|
@@ -28,11 +28,11 @@ EDITORIAL FAIL: errors=51; punctuation + glossary; no game execution
 
 ## 修复与验收要求
 
-当前 [.github/workflows/offline.yml](../.github/workflows/offline.yml) 的工程和严格目录 job 均保留。工程 job 已在上述两次真实远端运行中成功；无需为本次故障改动编译参数或降低检查等级。
+这次修复保留了 [.github/workflows/offline.yml](../.github/workflows/offline.yml) 的工程和严格目录 job。工程 job 已在上述两次真实远端运行中成功；无需为本次故障改动编译参数或降低检查等级。
 
 修订目录后，重新执行严格检查，再推送候选并核对**该提交**的新 Actions 运行。旧失败记录不会因新源码修复而自动改成成功。
 
-日志另有旧版 checkout/setup-python 的 Node 运行时弃用 warning；它未使上述工程 job 失败，和这次 51 项数据发现分开处理，不将升级动作冒充根因修复。
+日志另有旧版 checkout/setup-python 的 Node 运行时弃用 warning；它未使上述工程 job 失败，和这次 51 项数据发现分开处理；升级这些 action 并不能解决目录中的编辑问题。
 
 ## 已验证的远端恢复
 

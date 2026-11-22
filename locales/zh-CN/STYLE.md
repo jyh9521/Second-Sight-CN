@@ -1,6 +1,6 @@
 # Personal Chinese Translation Style
 
-This is the owner's Chinese-language preference. Apply it to Simplified or Traditional Chinese catalogs selected by the project; keep it out of locale-neutral engine logic.
+This is my Chinese-language preference. Apply it to Simplified or Traditional Chinese catalogs selected by the project; keep it out of locale-neutral engine logic.
 Other locales define their own punctuation policy.
 
 ## Required sentence-ending rule
@@ -56,7 +56,7 @@ Resolve ambiguous cases in context and record the decision in the project adapte
 
 Terminology is maintained in [glossary.json](glossary.json). Project role mapping, CP1252 source fingerprints and verified native token projection are documented in [PROJECT_CONTRACT](../../docs/PROJECT_CONTRACT.md). The current narrative category combines story/dialogue and has not been re-reviewed record by record. ID-bound contextual decisions are maintained in [punctuation-context.json](punctuation-context.json); the resolved 2026-11-17 findings are documented in [editorial repair](../../docs/EDITORIAL_REPAIR.md). These decisions do not waive the sentence policy.
 
-Preserve the rule above unless the owner explicitly changes it; record any approved exception by string ID and reason. The project checker and build gate use this rule; unresolved findings remain failures, not release allowlists.
+Preserve the rule above unless I explicitly change it; record any approved exception by string ID and reason. The project checker and build gate use this rule; unresolved findings remain failures, not release allowlists.
 
 The historical [policy review queue](policy-review.json) preserves the original findings and target fingerprints; it grants no exceptions and is not a live failure count. Run the current audit before reporting unresolved findings.
 
