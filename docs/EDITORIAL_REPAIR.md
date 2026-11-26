@@ -1,52 +1,52 @@
 # 严格目录句末校验修复
 
-## 范围与结论
+## 范围与结果
 
-本次处理严格目录校验报告中的 **27 条记录、45 处句末规则违例及 6 处歧义字符**。22 条目标文本仅调整句末标点；6 条记录增加精确语境标注，其中 BS 3275 与前一组重叠。规则唯一来源仍是 [STYLE](../locales/zh-CN/STYLE.md)，本次未修改个人规则、角色映射、术语表、稳定 ID、源文指纹、原生控制码、内部标识或既有审校状态。
+本次处理严格目录校验报告中的 **27 条记录、45 处句末规则违例与 6 处歧义字符**。其中 22 条目标文本仅调整句末标点，6 条记录补充精确语境标注（BS 3275 同时属于两组）。中文标点规则继续唯一以 [STYLE.md](../locales/zh-CN/STYLE.md) 为准，未修改个人规则、角色映射、名词表、稳定 ID、源文指纹、原生控制码、内部标识或既有审校状态。
 
-- 修复前：`EDITORIAL FAIL: errors=51; punctuation + glossary; no game execution`，退出 2。
-- 修复后：`EDITORIAL PASS: errors=0; punctuation + glossary; no game execution`，退出 0。
-- [待处理队列](../locales/zh-CN/policy-review.json) 重新生成后为 0 项；它是输出，不是校验器输入或放行名单。
-- 这仅关闭本轮逐句标点阻塞，不等于整条译文、对白角色、游戏布局或新字幕功能已经验收。GitHub 实际运行状态由 CI 记录独立描述。
+- **修复前**：`EDITORIAL FAIL: errors=51; punctuation + glossary; no game execution`（退出码 2）。
+- **修复后**：`EDITORIAL PASS: errors=0; punctuation + glossary; no game execution`（退出码 0）。
+- [待处理队列](../locales/zh-CN/policy-review.json) 重新生成后为 0 项（该文件仅作为审计输出，不作为校验器输入或放行名单）。
+- 本次修改仅关闭逐句标点门禁阻塞，不代表全文审校、对白角色分类或游戏实机布局已验收；GitHub Actions 实际运行状态见[CI 修复记录](CI_REPAIR.md)。
 
-## 原版依据和审校决定
+## 原版依据与审校决定
 
-源文来自固定 GOG 输入的只读 `export_catalog.py` 导出；EXE、主 BS 和 PDA 成员分别经过现有 hash 守卫。版本身份以 [项目合同](PROJECT_CONTRACT.md#输入身份) 和构建器常量为准，不把英文片段复制到公开目录作为完整原版资源。
+源文来自固定 GOG 输入的只读 `export_catalog.py` 导出（EXE、主 BS 与 PDA 成员均经 hash 校验，身份见[输入身份](PROJECT_CONTRACT.md#输入身份)），不向公开仓库复制完整英文原版池。
 
-45 处明确句号均按各自逻辑句子判断，而非因为整条记录含逗号就保留。删掉句末句号后，相邻逻辑句之间保留一个普通空格；原 LF/TAB 和 VT 按钮码不改动、不增加换行。句中逗号及顿号、问号、感叹号、省略号和内部命令串保持原样；没有为了过检查添加逗号。
+45 处明确句号均按独立逻辑句逐句判断，不因整条记录含逗号而整体保留。省略句末句号后，相邻逻辑句间保留一个普通空格；原 LF/TAB 与 VT 按钮码保持不变，不新增换行。句中逗号、顿号、问号、感叹号、省略号与内部命令串原样保留，不为了凑规则强加逗号。
 
 | 语境记录 | 判断与处理 |
 |---|---|
-| BS 1363/1365/1367/1369/1370/6509/59/6121 | 存档、载入、光盘和覆盖提示；逐句省略符合条件的句号，保留按钮及提问 |
-| BS 313/314 | 版权/发行说明不是剧情文本；逐句处理，保留公司名、年份、引号及原换行；活跃消费者仍待确认 |
-| BS 3275 | 病历室通行条件和找持卡人的 UI 指示；两处句末句号处理，姓名缩写点保留 |
-| BS 3779 | 终端状态两句；保留省略号、原换行及 `MEDFAC:pr_data/>` |
-| PDA p046.r001.s000 | 冷战说明的首句不含逗号；后句含逗号，保留原有句号 |
-| PDA p050.r004.s000、p051.r002.s000、p051.r005.s000、p053.r005.s000、p054.r002.s000、p054.r003.s000、p054.r006.s000 | 能力介绍/操作说明而非人物对白；逐句判断并保留所有原生按钮码 |
-| PDA p058.r002.s000、p063.r002.s000 | 武器说明；只改报告命中的无逗号句，其他句末及数值不动 |
+| BS 1363/1365/1367/1369/1370/6509/59/6121 | 存档、载入、光盘与覆盖提示：逐句省略符合条件的句号，保留按钮与问号 |
+| BS 313/314 | 版权／发行说明不属于剧情文本：逐句处理，保留公司名、年份、引号与原换行（活跃消费者仍待确认） |
+| BS 3275 | 病历室通行条件与寻找持卡人的 UI 指示：处理两处句末句号，保留姓名缩写点 |
+| BS 3779 | 终端状态两句：保留省略号、原换行与 `MEDFAC:pr_data/>` |
+| PDA `p046.r001.s000` | 冷战说明首句不含逗号（去句号），后句含逗号（保留句号） |
+| PDA `p050.r004.s000`、`p051.r002.s000`、`p051.r005.s000`、`p053.r005.s000`、`p054.r002.s000`、`p054.r003.s000`、`p054.r006.s000` | 能力介绍／操作说明（非人物对白）：逐句判断并保留全部原生按钮码 |
+| PDA `p058.r002.s000`、`p063.r002.s000` | 武器说明：仅修改命中的无逗号单句，其余句末与数值不变 |
 
-6 处歧义是**非句号用途/组合语法的语境解析**，不是标点规则豁免：
+6 处歧义属于**非句号用途／组合语法的精确语境解析**，不是标点规则豁免：
 
 | BS ID | 源文证据与用途 | 目标显示 |
 |---|---|---|
-| 2411 | 游戏标题中 `'92` 的年份省写，不是未闭合引号 | 保留撇号 |
-| 3275 | 源文持卡者姓名为 `Dr. F. Giddler`，`F.` 是姓名首字母 | 保留缩写点 |
-| 3632 | 原 BS 3631/3632/3633 相邻终端消息片段；3632 留下 `(code`，3633 原字节为 `#15)`，hash `e1238c150116ce2199b22094bbb6dc25df26528e68bf1538b4b7fdd34cf7bc3a` | 保留开括号，不擅自加闭括号；实际运行组合未验证 |
-| 4067 | 西翼房间标签中 `Wilde, J.` 是姓与姓名首字母 | 保留缩写点和成对括号 |
+| 2411 | 游戏标题中 `'92` 的年份省写，并非未闭合引号 | 保留撇号 |
+| 3275 | 持卡者姓名 `Dr. F. Giddler` 中的 `F.` 为姓名首字母 | 保留缩写点 |
+| 3632 | 原 BS 3631/3632/3633 相邻终端片段：3632 末尾为 `(code`，3633 原字节为 `#15)`（SHA-256 `e1238c150116ce2199b22094bbb6dc25df26528e68bf1538b4b7fdd34cf7bc3a`） | 保留开括号，不擅自补闭括号（运行期组合未验证） |
+| 4067 | 西翼房间标签中 `Wilde, J.` 为姓与姓名首字母 | 保留缩写点与成对括号 |
 | 4509 | `1)` 为镜头操作列表第一项编号 | 保留 `1）` |
 | 4510 | `2)` 为房间选择列表第二项编号 | 保留 `2）` |
 
-## 适配合同与回归
+## 语境契约与回归测试
 
-[punctuation-context.json](../locales/zh-CN/punctuation-context.json) 是本项目的精确语境记录。每项包含资源组/稳定 ID、原始 CP1252 源 SHA-256、当前 UTF-8 目标 SHA-256、源/目标单字符半开区间 `[start,end)`、字符、用途和证据。索引按 Unicode 字符计数，不按 UTF-8 字节数。
+[punctuation-context.json](../locales/zh-CN/punctuation-context.json) 记录上述精确语境绑定：每项包含资源组／稳定 ID、原始 CP1252 源 SHA-256、当前 UTF-8 目标 SHA-256、源／目标单字符半开区间 `[start, end)`（按 Unicode 字符计数）、字符、用途与依据。
 
-[audit_locale_policy.py](../tools/audit_locale_policy.py) 在调用现有语言策略前验证绑定，仅把已确认的那一个字符投影为中性字符；实际目录和游戏显示文本不变。源文已绑定时再次验证源区间和语法；离线未带原文的 CI 依赖固定原始源指纹。未知用途、跨度超过一字符、重复位置、无证据、缺失记录、源/目标变更均拒绝旧判断。新的句末句号仍由原策略拦截，不能把整条记录、整个文件或整类文本跳过。该文件进入 `catalog_files` 构建输入指纹清单。
+[audit_locale_policy.py](../tools/audit_locale_policy.py) 在调用通用语言策略前先核验绑定，仅将该单字符在校验视图中投影为中性字符，实际目录与游戏显示文本保持不变。源文可用时复核源区间与语法，离线 CI 依赖固定原始源指纹。未知用途、跨度超过一字符、重复位置、缺少证据、缺失记录或源／目标变更均拒绝旧判断，新增句末句号仍会被拦截。该文件同步纳入 `catalog_files` 构建指纹清单。
 
-[回归测试](../tests/test_punctuation_context.py) 覆盖精确绑定、源/目标变化、重复/越界范围、未知用途、全记录跳过企图、ASCII 真句末点伪装、控制码偏移及保留显示。原始歧义文本不带绑定仍报 6 个 review；“姓名缩写 + 真句末句号”仍报 violation。构建门禁测试向一次性目录实际加入违例，确认在字体依赖/资源处理前拒绝；没有把 gate mock 成成功。
+[test_punctuation_context.py](../tests/test_punctuation_context.py) 覆盖精确绑定、源／目标变更、重复／越界范围、未知用途、整条跳过企图、ASCII 真句末点伪装、控制码偏移与显示保真；同时包含在一次性目录注入违例以验证构建门禁提前拒绝的真实回归。
 
 ## 验证层级与复现
 
-从仓库根目录执行，以下命令已运行；全程未启动、操作或附加游戏：
+在仓库根目录执行（全程未启动、操作或附加游戏）：
 
 ```powershell
 python -X utf8 tools/translation_checks.py --locale-dir locales/zh-CN
@@ -54,19 +54,17 @@ python -X utf8 tools/audit_locale_policy.py --locale-dir locales/zh-CN
 python -X utf8 -m unittest discover -s tests
 ```
 
-输出分别为 `EDITORIAL PASS: errors=0; punctuation + glossary; no game execution`、`SENTENCE_POLICY PASS: records=0; violations=0; review=0; mutations=0; game_launched=false`、`Ran 241 tests` / `OK`，退出码均 0。本地另对修订目录执行真实原版 source-bound 导出和 `translation_checks.py --data`：`EXPORT PASS: BS=5957; PDA=447; local bilingual review only; game not launched`，然后 `EDITORIAL PASS`，均退出 0。
+输出分别为 `EDITORIAL PASS: errors=0; punctuation + glossary; no game execution`、`SENTENCE_POLICY PASS: records=0; violations=0; review=0; mutations=0; game_launched=false` 与 `Ran 241 tests` / `OK`（退出码均为 0）。本地另对修订目录执行原版 source-bound 导出与 `translation_checks.py --data`，输出 `EXPORT PASS: BS=5957; PDA=447; local bilingual review only; game not launched` 及 `EDITORIAL PASS`（均退出 0）。
 
-| 验证层级 | 本轮实际覆盖 |
+| 验证层级 | 本轮覆盖范围 |
 |---|---|
-| G1 数据 | 6,406 条文本的稳定 ID、原始源绑定、元数据及原生 token 序列相对基线不变；只改 22 个 target。严格 policy 审计覆盖 1,940 条非剧情记录（含图像文字），4,467 条既有 narrative 分类仍按既有规则处理，未重审分类 |
-| 人工内容审校 | 仅本次报告中 27 条的句末/点号用途；不是全文翻译审校，不增加已全审或已运行记录数 |
-| G2 离线资源 | 真实原版源绑定检查通过；这次句末校验修复没有重建发行包或重新验证资源布局 |
-| G3 游戏内 | 本轮新增 0；排版、字幕功能和显示效果留待独立候选验证 |
-| G4 发行包 | 这次句末校验修复未打包、安装或发布 |
+| G1 数据 | 6,406 条文本的稳定 ID、源绑定、元数据与原生 token 序列不变，仅改动 22 个 `target`；严格审计覆盖 1,940 条非剧情记录（含图像文字），4,467 条既有 `narrative` 分类未重审 |
+| 人工内容审校 | 仅限本次报告的 27 条句末／点号用途，不代表全文翻译审校完成 |
+| G2 离线资源 | 真实原版源绑定检查通过；本轮未重建发行包或重测资源布局 |
+| G3 游戏内 | 本轮新增 0；排版、字幕与显示留待独立候选验证 |
+| G4 发行包 | 本轮未打包、安装或发布 |
 
-本地证据目录 `build/editorial-repair-009/`（Git 忽略）：`baseline/` 保存未修改目录，`modified/` 保存已修订副本，`rollback-copy/` 由独立恢复脚本恢复。`verification-commands.json` 和 `VERIFICATION.txt` 保存实际命令、绝对输入、完整标准输出/错误输出及退出码。`MODIFIED_FILE.json` 为已修改 PDA 文件的核对副本，`DIFF_FILE.patch` 为本轮文件差异，`ROLLBACK.sh` 只恢复该隔离副本，不写工作目录和原版游戏。
-
-隔离恢复先检查全部输入 hash，再恢复基线并移除仅本轮新增的上下文文件。实际结果：`ROLLBACK PASS: isolated locale restored byte-for-byte; modified catalog retained; game_launched=false`（退出 0）。恢复副本重新出现原始 `errors=51`、`records=27; violations=45; review=6`（退出 2）；这证明恢复的是原阻塞状态，而不是把回滚误报为校验通过。工作目录和修改副本保持新版，原始源文件和个人规则不变。
+本地证据位于 `build/editorial-repair-009/`（Git 忽略）：`baseline/` 与 `modified/` 保存前后副本，`rollback-copy/` 由 `ROLLBACK.sh` 恢复，`verification-commands.json`、`VERIFICATION.txt`、`MODIFIED_FILE.json` 与 `DIFF_FILE.patch` 记录完整命令、输出与差异。隔离恢复输出 `ROLLBACK PASS: isolated locale restored byte-for-byte; modified catalog retained; game_launched=false`（退出 0），恢复副本重新复现 `errors=51`、`records=27; violations=45; review=6`（退出 2），工作目录保持修订版。
 
 ## 记录指纹
 

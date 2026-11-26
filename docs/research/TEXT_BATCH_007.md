@@ -1,62 +1,62 @@
-# 007 原生文字批次与跨页错字
+# 007 Native Text Batching & Cross-Page Glyph Aliasing
 
-This investigation used Capstone to inspect the original EXE and a tester-provided dump; it did not launch, attach to, or operate the game process.
+This investigation used Capstone to inspect the original EXE and a tester-provided dump. It did not launch, attach to, or operate the game process.
 
-## Root cause
+## Root Cause
 
-The regular glyph callback at 0x610E60 opens one native batch per text pass but the glyph loop binds different font pages without ending that batch. End submits all accumulated vertices under the final texture, matching the observed +/-1024 glyph aliases. Texture bind 0x40FC20 -> 0x40DC60 -> 0x40DB70 has no flush and writes stage-zero texture to 0x8DA4D0.
+The regular glyph callback at `0x610E60` opens a single native vertex batch per text pass, while the glyph loop binds different font pages without ending the active batch. When `End` runs at the end of the string, all accumulated vertices are submitted against whichever texture page was bound last—producing the exact `±1024` glyph-ID aliases seen in 006 screenshots. Texture binding (`0x40FC20 → 0x40DC60 → 0x40DB70`) performs no flush and writes the stage-zero texture handle to `0x8DA4D0`.
 
-## Minimal bounded patch points
+## Minimal Bounded Patch Points
 
-| Site | Original bytes | Purpose |
+| Site | Original Bytes | Purpose |
 |---|---|---|
-| 0x610EFD | E8 CE CF DF FF | CALL 0x40DED0; regular text Begin |
-| 0x610FA8 | E9 53 D1 DF FF | JMP 0x40E100; regular text final End |
-| 0x6125C1 | E8 5A D6 DF FF | CALL 0x40FC20; custom glyph page change |
-| 0x612677 | E8 A4 D5 DF FF | CALL 0x40FC20; return to Latin texture |
+| `0x610EFD` | `E8 CE CF DF FF` | `CALL 0x40DED0` — regular text `Begin` |
+| `0x610FA8` | `E9 53 D1 DF FF` | `JMP 0x40E100` — regular text final `End` |
+| `0x6125C1` | `E8 5A D6 DF FF` | `CALL 0x40FC20` — custom glyph page switch |
+| `0x612677` | `E8 A4 D5 DF FF` | `CALL 0x40FC20` — return to Latin texture |
 
-The normal End is a tail jump, not a call. Replace with a tail jump to a no-argument cdecl shim; that shim clears active state and calls original End, returning to the glyph-loop caller. Do not insert a new CALL there without handling the changed return address.
+> [!IMPORTANT]
+> The normal `End` at `0x610FA8` is a **tail jump**, not a call. Replace it with a tail jump to a no-argument `cdecl` shim that clears the active state and calls original `End`, returning directly to the glyph-loop caller. Do not insert a plain `CALL` there without accounting for the extra return address.
 
-Begin ABI: int __cdecl Begin(int vertexFormat, int mode, int requestedQuadVertices, int texture). Arguments here are (0x92, 2, remainingGlyphs * 4, -10). Return is 1. End ABI: void __cdecl End(void). Bind ABI: void __cdecl Bind(int texture).
+**ABIs:**
+- `Begin`: `int __cdecl Begin(int vertexFormat, int mode, int requestedQuadVertices, int texture)` — called with `(0x92, 2, remainingGlyphs * 4, -10)`, returns `1`.
+- `End`: `void __cdecl End(void)`.
+- `Bind`: `void __cdecl Bind(int texture)`.
 
-Recommended state:
-1. BeginNormal forwards all four arguments, records active only for native regular-text batches and recording flag 0x8DAF6C == 0, and preserves original return value.
-2. BindTextTexture, if active and a different texture is being bound, clears active, calls original End before original Bind, and sets byte 0x9E88BC = 1.
-3. It must leave remainingGlyphs 0x9E88B8 unchanged. The next regular glyph automatically invokes original Begin with remainingGlyphs * 4. This avoids empty eager restarts for whitespace/control-only changes.
-4. EndNormal clears active then invokes original End. All normal text actual endings converge at 0x610FA8.
-5. A defensive flush guard can additionally require vertex cursor 0x8DAF00 != 0 and actual vertex count 0x8DAF14 > 0; End itself leaves actual count stale, so count alone is insufficient.
+**Batch-splitting state machine:**
 
-Latin binding at 0x612677 precedes the space test at 0x612683. Handling page-switch only will leave mixed ASCII/space cases broken.
+1. `BeginNormal` forwards all four arguments, marks the batch active only for native regular-text batches when recording flag `0x8DAF6C == 0`, and returns the original value.
+2. `BindTextTexture`: when active and binding a different texture, clears `active`, invokes original `End` before original `Bind`, and sets byte `0x9E88BC = 1`.
+3. Leave `remainingGlyphs` (`0x9E88B8`) untouched so the next visible glyph naturally calls original `Begin` with `remainingGlyphs * 4`, avoiding empty restarts on whitespace or control bytes.
+4. `EndNormal` clears `active` and invokes original `End` (all normal-text endings converge at `0x610FA8`).
+5. A defensive flush guard can also check vertex cursor `0x8DAF00 != 0` and actual vertex count `0x8DAF14 > 0` (`End` leaves `0x8DAF14` stale, so count alone is insufficient).
 
-## Native count, capacity, and submission facts
+Note that Latin binding at `0x612677` precedes the space check at `0x612683`; hooking only custom page switches leaves mixed ASCII/space strings broken.
 
-- 0x612B92 resets remaining glyph count to zero before the first pass at 0x612B9C. Second pass calls the same glyph walker at 0x612BAF.
-- First-pass count callback 0x610D10 increments 0x9E88B8 at 0x610E3B onward and sets byte 0x9E88BC = 1 at 0x610E41.
-- Regular callback tests that byte at 0x610ED6, clears it at 0x610EF6, then calls Begin at 0x610EFD.
-- Each quad appended by 0x60FEC0 emits six actual vertices. Actual count increments at 0x60FF12, 0x60FFB9, 0x610061, 0x6100F4, 0x610172, 0x610200.
-- 0x610F9E updates remaining after the actual quad. Only zero takes tail End at 0x610FA8; nonzero returns to append later glyphs.
-- Begin wrapper 0x40DED0 invokes 0x40DCF0 with primitive 5. Native Begin converts requestedQuadVertices / 4 * 6 to allocated capacity and resets actual count at 0x40DD64.
-- End loads actual count at 0x40E111; primitive 5 takes branch 0x40E164 and submits actualCount / 3 as D3D triangle-list primitive count, not the entire reserved capacity. Early flush therefore does not draw uninitialized reserved vertices.
-- Normal End sets cursor 0x8DAF00 = 0 at 0x40E337 but does not zero actual count. Next Begin zeroes count.
+## Native Count, Capacity, and Submission Details
 
-## Unmodified paths and edge conditions
+- `0x612B92` zeroes `remainingGlyphs` before the first pass (`0x612B9C`); the second pass runs the same walker at `0x612BAF`.
+- First-pass count callback `0x610D10` increments `0x9E88B8` (from `0x610E3B`) and sets byte `0x9E88BC = 1` at `0x610E41`.
+- Regular callback tests `0x9E88BC` at `0x610ED6`, clears it at `0x610EF6`, and calls `Begin` at `0x610EFD`.
+- Each quad appended by `0x60FEC0` emits 6 vertices (count increments at `0x60FF12`, `0x60FFB9`, `0x610061`, `0x6100F4`, `0x610172`, `0x610200`).
+- `0x610F9E` decrements `remainingGlyphs` after emitting the quad; only zero takes tail `End` at `0x610FA8`.
+- `Begin` wrapper `0x40DED0` calls `0x40DCF0` with primitive `5`, allocating capacity `requestedQuadVertices / 4 * 6` and resetting actual count at `0x40DD64`.
+- `End` reads actual count at `0x40E111`; primitive `5` branches to `0x40E164` and submits `actualCount / 3` D3D triangles rather than full reserved capacity, so early flushes never draw uninitialized vertices.
+- Normal `End` zeroes cursor `0x8DAF00` at `0x40E337` without zeroing actual count; the next `Begin` resets actual count.
 
-- Shadow callback 0x610D10 uses immediate Begin at 0x610DF5 and tail End at 0x610E36. It does not need batching changes.
-- Styled callback 0x610FC0 uses immediate helpers 0x411270 and 0x4118E0. Their End sites include 0x411544 and 0x411C17; no normal batch active state should be set for these paths.
-- Text wrappers 0x612BC0 and 0x613330 are already FusionFix hook sites in the dump. Do not overwrite them. Neither owns the normal final batch End.
-- Recording mode 0x8DAF6C != 0 skips vertex-buffer allocation in Begin and makes End overwrite metadata at 0x8DAF94 instead of a normal submit. Do not apply this normal-batch splitting strategy there without a separate record-list implementation.
-- Original EXE only directly enters recording mode through 0x40F020 from 0x506FBA / 0x507214. Those routines have no text calls and end with 0x5070DC / 0x507303, then 0x40F080. Dump recording flag is 0.
-- Do not reset, increment, or decrement the native remaining count inside texture hook. Do not set pending before flushing without making active false. Preserve cdecl stack cleanup and nonvolatile registers.
+## Unmodified Paths and Edge Conditions
 
-## Fixture identities
+- **Shadow callback (`0x610D10`)** uses immediate `Begin` (`0x610DF5`) and tail `End` (`0x610E36`); no batching changes needed.
+- **Styled callback (`0x610FC0`)** uses immediate helpers `0x411270` and `0x4118E0` (ending at `0x411544` / `0x411C17`); never set normal-batch active state for these paths.
+- **FusionFix hooks (`0x612BC0`, `0x613330`)** are already hooked in the dump and do not own final normal-batch `End`; leave both untouched.
+- **Recording mode (`0x8DAF6C != 0`)** skips vertex-buffer allocation in `Begin` and writes metadata at `0x8DAF94` in `End`. Original EXE only enters recording mode via `0x40F020` from `0x506FBA` / `0x507214` (no text calls; ends at `0x5070DC` / `0x507303` → `0x40F080`, and dump recording flag is `0`). Do not apply normal-batch splitting when recording.
+- Never reset, increment, or decrement `0x9E88B8` inside the texture hook; preserve `cdecl` stack cleanup and nonvolatile registers.
 
-Original EXE SHA256: 4092a8d1fb042dffe9fb95e2185f32cb80390299145e8d453a5e909a06d35fda
-Dump SHA256: d8d542b1331ce2469530a45040a38daa7186417661bc2691d6ddb4571ef04e3c
+## Fixture Identities & Reproducible Regression
 
-This audit establishes native control-flow evidence, not in-game visual acceptance.
+- Original EXE SHA-256: `4092a8d1fb042dffe9fb95e2185f32cb80390299145e8d453a5e909a06d35fda`
+- Dump SHA-256: `d8d542b1331ce2469530a45040a38daa7186417661bc2691d6ddb4571ef04e3c`
 
-## Reproducible regression
+`tools/replay_glyph_batches.py` maps the SHA-256-pinned EXE into Unicorn and runs the real count/shadow/normal callbacks, both texture-bind call sites, and the compiled ASI hooks located via their link MAP (only primitive allocation/submission and terminal texture state are mocked). It proves callback/texture submission ordering rather than real D3D presentation.
 
-`tools/replay_glyph_batches.py` maps the SHA-256-pinned user-supplied EXE in Unicorn. It executes the actual count/shadow/normal callback instructions, both bind call sites and the newly built ASI hooks loaded from their link MAP. Only graphics primitive allocation/emission/submission and terminal texture storage are mocked. It does not load the game in Windows, create a window, or attach to a process. It proves callback/texture submission ordering, not D3D presentation or real device acceptance.
-
-Baseline recreates these screenshot labels exactly: 选择档案→选预档案; 新游戏→新人戏; 退出→往出; 选择关卡→徒择关卡; 观看过场动画→观看过自礼画; 选择难度→徒择抑度. Modified replay samples every glyph from its expected page. Atlas DDS and glyph IDs are unchanged; this is not a translation wording or Source Han font change.
+Baseline replay reproduces all six screenshot mis-renders verbatim: `选择档案→选预档案`, `新游戏→新人戏`, `退出→往出`, `选择关卡→徒择关卡`, `观看过场动画→观看过自礼画`, `选择难度→徒择抑度`. Modified replay samples every glyph from its expected page with atlas DDS and glyph IDs unchanged.
